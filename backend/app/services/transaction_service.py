@@ -7,7 +7,8 @@ from fastapi import HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
 from app.core.rules import balance_delta
-from app.models import GoalContribution, SavingGoal
+from app.models import GoalContribution, SavingGoal, Wallet
+from app.services.notification_service import NotificationService
 from app.repositories import transaction_repo
 from app.schemas.transaction import TransactionBulkCreate, TransactionCreate, TransactionUpdate
 from app.services.budget_service import BudgetService
@@ -16,6 +17,19 @@ SAVING_LOCKED_MSG = "Giao dịch tiết kiệm được quản lý ở mục M�
 
 
 class TransactionService:
+
+    @staticmethod
+    def _lock_saving_resources(db: Session, user_id: int, items):
+        """Same goal-then-wallet lock order as SavingService for saving writes."""
+        savings = [item for item in items if item.type == "saving"]
+        goal_ids = sorted({item.goal_id or item.saving_id for item in savings
+                           if item.goal_id or item.saving_id})
+        if goal_ids:
+            db.query(SavingGoal).filter(SavingGoal.user_id == user_id, SavingGoal.id.in_(goal_ids)).order_by(
+                SavingGoal.id).populate_existing().with_for_update().all()
+            wallet_ids = sorted({item.wallet_id for item in savings})
+            db.query(Wallet).filter(Wallet.user_id == user_id, Wallet.id.in_(wallet_ids)).order_by(
+                Wallet.id).populate_existing().with_for_update().all()
 
     @staticmethod
     def _validate_wallet_balance(wallet, delta: float | int, action_label: str = "thực hiện giao dịch"):
@@ -54,7 +68,7 @@ class TransactionService:
         goal = (
             db.query(SavingGoal)
             .filter(SavingGoal.id == goal_id, SavingGoal.user_id == user_id)
-            .first()
+            .populate_existing().with_for_update().first()
         )
         if not goal:
             raise HTTPException(status_code=404, detail="Không tìm thấy mục tiêu tiết kiệm")
@@ -62,6 +76,7 @@ class TransactionService:
         if getattr(goal, "status", "active") != "active":
             raise HTTPException(status_code=400, detail="Mục tiêu tiết kiệm này đã hoàn thành hoặc không còn hoạt động")
 
+        previous_status = goal.status
         contribution = GoalContribution(
             goal_id=goal.id,
             transactions_id=txn.id,
@@ -75,6 +90,8 @@ class TransactionService:
             if hasattr(goal, "status"):
                 goal.status = "completed"
         db.flush()
+        NotificationService.notify_saving(db, goal, "contributed", amount=contribution.amount)
+        NotificationService.notify_saving_transition(db, goal, previous_status)
 
     @staticmethod
     def get_transactions(db: Session, user_id: int, skip: int = 0, limit: int = 50):
@@ -85,6 +102,8 @@ class TransactionService:
         if data.amount <= 0:
             raise HTTPException(status_code=400, detail="Số tiền giao dịch phải lớn hơn 0")
 
+        if data.type == "saving":
+            TransactionService._lock_saving_resources(db, user_id, [data])
         wallet = transaction_repo.get_wallet_by_id(db, data.wallet_id, user_id)
         if not wallet:
             raise HTTPException(status_code=422, detail="Ví không tồn tại hoặc không thuộc người dùng")
@@ -288,6 +307,9 @@ class TransactionService:
     def create_bulk_transactions(db: Session, user_id: int, bulk_in: TransactionBulkCreate):
         if not bulk_in.transactions:
             raise HTTPException(status_code=400, detail="Danh sách giao dịch trống")
+
+        if any(item.type == "saving" for item in bulk_in.transactions):
+            TransactionService._lock_saving_resources(db, user_id, bulk_in.transactions)
 
         unique_wallet_ids = set(t.wallet_id for t in bulk_in.transactions)
         wallets_map = {}

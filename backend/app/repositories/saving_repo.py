@@ -6,14 +6,16 @@ class SavingRepository:
         self.db = db
 
     def get_by_user(self, user_id: int):
-        return self.db.query(SavingGoal).filter(SavingGoal.user_id == user_id).all()
+        return (self.db.query(SavingGoal).filter(SavingGoal.user_id == user_id)
+                .order_by(SavingGoal.id).populate_existing().with_for_update().all())
 
     def get_by_id(self, goal_id: int, user_id: int):
-        return self.db.query(SavingGoal).filter(SavingGoal.id == goal_id, SavingGoal.user_id == user_id).first()
+        return (self.db.query(SavingGoal).filter(SavingGoal.id == goal_id, SavingGoal.user_id == user_id)
+                .populate_existing().with_for_update().first())
 
     def create_goal(self, goal: SavingGoal):
         self.db.add(goal)
-        self.db.commit()
+        self.db.flush()
         self.db.refresh(goal)
         return goal
 

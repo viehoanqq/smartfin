@@ -34,6 +34,11 @@ def add_password_notice(db: Session, user_id: int, reset: bool = False):
                         is_read=False))
 
 
+def add_saving_notice(db: Session, user_id: int, event: str, title: str, content: str):
+    db.add(Notification(user_id=user_id, type=f"saving_{event}", title=title,
+                        content=content, is_read=False))
+
+
 def add_budget_notice(db: Session, user_id: int, budget_id: int, level: int, spent: int, limit: int):
     category_name = db.scalar(
         select(Category.name).join(Budget, Budget.category_id == Category.id)

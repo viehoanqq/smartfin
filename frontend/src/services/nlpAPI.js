@@ -4,5 +4,9 @@ export const nlpAPI = {
   parseText: (text) => axiosClient.post('/nlp/parse', { text }),
   getOptions: () => axiosClient.get('/nlp/options'),
   saveFeedback: (data) => axiosClient.post('/nlp/feedback', data),
-  saveDrafts: (transactions) => axiosClient.post('/transactions/bulk', { transactions }),
+  saveDrafts: async (transactions) => {
+    const response = await axiosClient.post('/transactions/bulk', { transactions });
+    if (transactions.some((item) => item.type === 'saving')) window.dispatchEvent(new Event('notifications-changed'));
+    return response;
+  },
 };

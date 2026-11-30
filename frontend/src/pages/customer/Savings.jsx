@@ -29,6 +29,7 @@ export default function Savings() {
       const headers = { Authorization: `Bearer ${token}` };
 
       const response = await axios.get('http://localhost:8000/api/v1/savings', { headers });
+      window.dispatchEvent(new Event('notifications-changed'));
       
       if (Array.isArray(response.data)) {
         setGoals(response.data);
@@ -112,6 +113,7 @@ export default function Savings() {
         duration_value: Number(durationValue),
       }, { headers });
 
+      window.dispatchEvent(new Event('notifications-changed'));
       setShowModal(false);
       setName('');
       setTargetAmount('');

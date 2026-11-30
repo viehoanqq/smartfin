@@ -6,6 +6,7 @@ from app.core.rules import balance_delta
 from app.models.domain import Category, GoalContribution, SavingGoal, Transaction, Wallet
 from app.repositories.saving_repo import SavingRepository
 from app.schemas.saving import ContributionCreate, SavingGoalCreate
+from app.services.notification_service import NotificationService
 
 
 def _add_months(dt: datetime, months: int) -> datetime:
@@ -73,16 +74,27 @@ class SavingService:
         self.db = db
         self.repo = SavingRepository(db)
 
-    def _sync_many_and_commit(self, goals: list[SavingGoal]):
-        changed = False
-        for goal in goals:
-            if _sync_goal_status(goal):
-                changed = True
+    def _sync_status(self, goal):
+        previous = (goal.status or "active").lower()
+        changed = _sync_goal_status(goal)
         if changed:
-            self.db.commit()
+            NotificationService.notify_saving_transition(self.db, goal, previous)
+        return changed
+
+    def _sync_many_and_commit(self, goals: list[SavingGoal]):
+        try:
+            changed = False
             for goal in goals:
-                self.db.refresh(goal)
-        return goals
+                if self._sync_status(goal):
+                    changed = True
+            if changed:
+                self.db.commit()
+                for goal in goals:
+                    self.db.refresh(goal)
+            return goals
+        except Exception:
+            self.db.rollback()
+            raise
 
     def get_user_goals(self, user_id: int):
         goals = self.repo.get_by_user(user_id)
@@ -92,10 +104,7 @@ class SavingService:
         goal = self.repo.get_by_id(goal_id, user_id)
         if not goal:
             return None
-        if _sync_goal_status(goal):
-            self.db.commit()
-            self.db.refresh(goal)
-        return goal
+        return self._sync_many_and_commit([goal])[0]
 
     def create_goal(self, user_id: int, data: SavingGoalCreate):
         goal = SavingGoal(
@@ -107,7 +116,15 @@ class SavingService:
             duration_value=data.duration_value,
             status="active",
         )
-        return self.repo.create_goal(goal)
+        try:
+            goal = self.repo.create_goal(goal)
+            NotificationService.notify_saving(self.db, goal, "created")
+            self.db.commit()
+            self.db.refresh(goal)
+            return goal
+        except Exception:
+            self.db.rollback()
+            raise
 
     def _get_default_category_id(self) -> int:
         cat = (
@@ -136,9 +153,15 @@ class SavingService:
         if not goal:
             raise HTTPException(status_code=404, detail="Mục tiêu tiết kiệm không tồn tại")
 
-        if _sync_goal_status(goal):
-            self.db.commit()
-            self.db.refresh(goal)
+        # Persist legitimate status transitions before rejecting an expired/completed
+        # goal; successful deposits keep the goal lock until their own commit.
+        try:
+            if self._sync_status(goal):
+                self.db.commit()
+                self.db.refresh(goal)
+        except Exception:
+            self.db.rollback()
+            raise
 
         goal_status = (getattr(goal, "status", None) or "active").lower()
         if goal_status == "completed":
@@ -148,7 +171,8 @@ class SavingService:
         if goal_status == "cancelled":
             raise HTTPException(status_code=400, detail="Mục tiêu tiết kiệm đã hủy")
 
-        wallet = self.db.query(Wallet).filter(Wallet.user_id == user_id).first()
+        wallet = (self.db.query(Wallet).filter(Wallet.user_id == user_id)
+                  .populate_existing().with_for_update().first())
         if not wallet:
             raise HTTPException(status_code=404, detail="Không tìm thấy ví người dùng")
 
@@ -183,7 +207,9 @@ class SavingService:
             self.db.add(contribution)
 
             goal.current_amount = int(goal.current_amount or 0) + amount
-            _sync_goal_status(goal)
+            self.db.flush()
+            NotificationService.notify_saving(self.db, goal, "contributed", amount=contribution.amount)
+            self._sync_status(goal)
 
             self.db.commit()
             self.db.refresh(contribution)
@@ -206,7 +232,8 @@ class SavingService:
             raise HTTPException(status_code=400, detail="Mục tiêu tiết kiệm này đã hủy trước đó")
 
         withdraw_amount = int(goal.current_amount or 0)
-        wallet = self.db.query(Wallet).filter(Wallet.user_id == user_id).first()
+        wallet = (self.db.query(Wallet).filter(Wallet.user_id == user_id)
+                  .populate_existing().with_for_update().first())
         if not wallet:
             raise HTTPException(status_code=404, detail="Không tìm thấy ví người dùng")
 
@@ -232,6 +259,7 @@ class SavingService:
             goal.current_amount = 0
             goal.status = "cancelled"
 
+            NotificationService.notify_saving(self.db, goal, "cancelled", amount=withdraw_amount)
             self.db.commit()
             self.db.refresh(goal)
             return {
@@ -262,17 +290,23 @@ class SavingService:
         if current_status == "cancelled":
             raise HTTPException(status_code=400, detail="Mục tiêu tiết kiệm đã hủy, không thể gia hạn")
 
-        goal.duration_value = int(goal.duration_value or 0) + extra
+        try:
+            goal.duration_value = int(goal.duration_value or 0) + extra
 
-        # Nếu chưa hoàn thành thì đưa về active rồi kiểm tra lại hạn mới
-        current_amt = int(goal.current_amount or 0)
-        target_amt = int(goal.target_amount or 0)
-        if not (target_amt > 0 and current_amt >= target_amt):
-            goal.status = "active"
-            _sync_goal_status(goal)
-        else:
-            goal.status = "completed"
+            # Keep existing extension rules; compare with the persisted old status.
+            current_amt = int(goal.current_amount or 0)
+            target_amt = int(goal.target_amount or 0)
+            if not (target_amt > 0 and current_amt >= target_amt):
+                goal.status = "active"
+                _sync_goal_status(goal)
+            else:
+                goal.status = "completed"
 
-        self.db.commit()
-        self.db.refresh(goal)
-        return goal
+            NotificationService.notify_saving_transition(self.db, goal, current_status)
+            NotificationService.notify_saving(self.db, goal, "extended")
+            self.db.commit()
+            self.db.refresh(goal)
+            return goal
+        except Exception:
+            self.db.rollback()
+            raise
