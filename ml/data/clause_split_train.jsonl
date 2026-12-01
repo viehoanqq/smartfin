@@ -1,0 +1,58 @@
+{"tokens": ["sáng", "nay", "bắt", "grab", "đi", "chợ", "hết", "30k,", "dô", "chợ", "mua", "75k", "thịt", "heo", "với", "5k", "rau", "và", "80", "nghìn", "cá,", "trên", "đường", "về", "ghé", "mua", "ổ", "bánh", "mỳ", "20k", "sau", "đó", "mua", "thêm", "20k", "cf", "rồi", "tip", "cho", "anh", "shipper", "20k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["ăn", "cơm", "10k", "sau", "đó", "đi", "uống", "cf", "15k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["ăn", "phở", "45k,", "cafe", "25k"], "labels": ["B-TX", "I-TX", "I-TX", "B-TX", "I-TX"]}
+{"tokens": ["hôm", "qua", "ăn", "phở", "45k,", "cafe", "25k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX"]}
+{"tokens": ["nhận", "lương", "10", "triệu,", "vé", "xe", "50k,", "ăn", "phở", "45k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX"]}
+{"tokens": ["ăn", "sáng", "30k,", "uống", "cà", "phê", "20k"], "labels": ["B-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["đổ", "xăng", "60k", "rồi", "mua", "thuốc", "85k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX"]}
+{"tokens": ["mua", "bánh", "mì", "15k", "và", "gửi", "xe", "5k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX"]}
+{"tokens": ["trả", "tiền", "điện", "350k;", "đóng", "tiền", "nước", "120k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["ăn", "trưa", "45k", "xong", "mua", "trà", "sữa", "35k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["đi", "grab", "28k,", "mua", "đồ", "ăn", "vặt", "40k"], "labels": ["B-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["mua", "vở", "25k", "với", "mua", "bút", "12k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX"]}
+{"tokens": ["ăn", "cơm", "35k", "với", "nước", "ngọt", "7k"], "labels": ["B-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["mua", "thịt", "75k", "với", "21k", "đậu", "bắp"], "labels": ["B-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["nạp", "thẻ", "điện", "thoại", "50k", "rồi", "mua", "thẻ", "game", "100k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["ăn", "phở", "40k,", "uống", "nước", "mía", "10k,", "gửi", "xe", "5k"], "labels": ["B-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX"]}
+{"tokens": ["uống", "cf", "22k", "sau", "đó", "ghé", "nhà", "sách", "mua", "truyện", "55k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["đổ", "xăng", "50k,", "rửa", "xe", "20k"], "labels": ["B-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX"]}
+{"tokens": ["mua", "thuốc", "cảm", "45k", "rồi", "mua", "vitamin", "110k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX"]}
+{"tokens": ["ăn", "hủ", "tiếu", "38k,", "uống", "ly", "bạc", "xỉu", "25k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["chuyển", "tiền", "ăn", "200k", "và", "chuyển", "tiền", "xe", "80k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["mua", "áo", "thun", "150k", "xong", "mua", "đôi", "dép", "95k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["ăn", "cơm", "tấm", "40k,", "mua", "nước", "suối", "8k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["đặt", "grab", "32k", "rồi", "mua", "đồ", "dùng", "học", "tập", "65k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["uống", "trà", "đào", "35k", "tiện", "mua", "bánh", "ngọt", "28k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["đóng", "tiền", "mạng", "220k", "sau", "đó", "mua", "gia", "vị", "nấu", "ăn", "45k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["nhận", "thưởng", "500k,", "ăn", "liên", "hoan", "180k"], "labels": ["B-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["ăn", "bún", "35k", "xong", "rồi", "đi", "uống", "trà", "đá", "10k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["mua", "sữa", "75k", "sau", "đó", "thì", "mua", "trứng", "35k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX"]}
+{"tokens": ["đi", "be", "25k", "kế", "tiếp", "mua", "bánh", "bao", "18k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["sáng", "ăn", "xôi", "20k", "trưa", "ăn", "cơm", "35k", "tối", "mua", "trái", "cây", "50k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["uống", "cf", "20k", "tiện", "thể", "mua", "ổ", "bánh", "mì", "15k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["đổ", "xăng", "65k", "sẵn", "tiện", "rửa", "xe", "25k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX"]}
+{"tokens": ["mua", "thịt", "90k", "cộng", "thêm", "rau", "25k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX"]}
+{"tokens": ["trả", "tiền", "phòng", "2,5", "triệu", "ngoài", "ra", "đóng", "tiền", "rác", "30k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["mua", "sách", "120k", "với", "lại", "mua", "bút", "15k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX"]}
+{"tokens": ["đổ", "xăng", "50k", "tấp", "mua", "nước", "suối", "10k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["nhận", "lương", "10", "triệu", "nhưng", "trả", "nợ", "hết", "3", "triệu"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["bán", "đồ", "cũ", "được", "400k", "nhưng", "mà", "mua", "đồ", "mới", "250k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["ăn", "bún", "bò", "45k", "-", "uống", "trà", "sữa", "30k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["mua", "gạo", "180k", "+", "dầu", "ăn", "55k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX"]}
+{"tokens": ["cơm", "trưa", "35k", "/", "gửi", "xe", "5k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX"]}
+{"tokens": ["ăn", "phở", "45k\ncafe", "25k"], "labels": ["B-TX", "I-TX", "I-TX", "B-TX"]}
+{"tokens": ["ăn", "phở", "45k", "cafe", "25k"], "labels": ["B-TX", "I-TX", "I-TX", "B-TX", "I-TX"]}
+{"tokens": ["ăn", "sáng", "30k", "gửi", "xe", "5k", "cà", "phê", "20k"], "labels": ["B-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX"]}
+{"tokens": ["1.", "ăn", "sáng", "30k", "2.", "uống", "cf", "20k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["-", "đổ", "xăng", "60k", "-", "mua", "thuốc", "40k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["ăn", "phở", "45k", "uống", "trà", "đá", "5k"], "labels": ["B-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["sáng", "nay", "đi", "grab", "30k,", "dô", "chợ", "mua", "gà", "150k,", "tấp", "dô", "uống", "nước", "chanh", "15k,", "mua", "ly", "cf", "20k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["ăn", "phở", "với", "bò", "viên", "50k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["mua", "áo", "thun", "120k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["chi", "1,2", "triệu", "tiền", "nhà"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["uống", "cà", "phê", "sữa", "đá", "25k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["đổ", "đầy", "bình", "xăng", "hết", "70k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["mua", "vở", "với", "bút", "hết", "57k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["ăn", "cơm", "sườn", "bì", "chả", "45k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["thanh", "toán", "tiền", "internet", "220k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["mua", "thịt", "heo", "và", "rau", "củ", "hết", "95k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX"]}

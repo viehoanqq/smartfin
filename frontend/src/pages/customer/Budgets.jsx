@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { 
-  Layers, CheckCircle2, 
-  Wallet, Tag, Edit3, X 
+import {
+  Layers, CheckCircle2,
+  Wallet, Tag, Edit3, X
 } from 'lucide-react';
 
 export default function Budget() {
@@ -10,12 +10,18 @@ export default function Budget() {
   const [budgets, setBudgets] = useState([]);
   const [monthlyIncome, setMonthlyIncome] = useState(0);
   const [loading, setLoading] = useState(true);
-  
+
   const [editingCategoryIds, setEditingCategoryIds] = useState({});
   const [limitInputs, setLimitInputs] = useState({});
   const [submittingId, setSubmittingId] = useState(null);
 
   const priorityOrder = ['nhà ở', 'di chuyển', 'ăn uống', 'mua sắm', 'giải trí', 'sức khỏe'];
+
+  const isExpenseCategory = (cat) => {
+    if (cat.type) return cat.type === 'expense';
+    const lower = (cat.name || '').trim().toLowerCase();
+    return lower !== 'thu nhập' && lower !== 'tiết kiệm';
+  };
 
   const fetchData = async () => {
     try {
@@ -33,23 +39,25 @@ export default function Budget() {
 
       const catRes = await axios.get('http://localhost:8000/api/v1/categories', { headers });
       if (Array.isArray(catRes.data)) {
-        const activeCategories = catRes.data.filter(cat => cat.is_hidden === false);
+        const activeExpenseCategories = catRes.data.filter(
+          (cat) => cat.is_hidden === false && isExpenseCategory(cat)
+        );
 
-        activeCategories.sort((a, b) => {
+        activeExpenseCategories.sort((a, b) => {
           const nameA = a.name.toLowerCase();
           const nameB = b.name.toLowerCase();
-          
-          const indexA = priorityOrder.findIndex(p => nameA.includes(p));
-          const indexB = priorityOrder.findIndex(p => nameB.includes(p));
+
+          const indexA = priorityOrder.findIndex((p) => nameA.includes(p));
+          const indexB = priorityOrder.findIndex((p) => nameB.includes(p));
 
           if (indexA === -1 && indexB === -1) return 0;
           if (indexA === -1) return 1;
           if (indexB === -1) return -1;
-          
+
           return indexA - indexB;
         });
 
-        setCategories(activeCategories);
+        setCategories(activeExpenseCategories);
       }
 
       try {
@@ -74,19 +82,19 @@ export default function Budget() {
   }, []);
 
   const handleInputChange = (categoryId, value) => {
-    setLimitInputs(prev => ({
+    setLimitInputs((prev) => ({
       ...prev,
       [categoryId]: value
     }));
   };
 
   const toggleEditMode = (categoryId, currentLimit) => {
-    setEditingCategoryIds(prev => ({
+    setEditingCategoryIds((prev) => ({
       ...prev,
       [categoryId]: !prev[categoryId]
     }));
     if (!limitInputs[categoryId] && currentLimit) {
-      setLimitInputs(prev => ({
+      setLimitInputs((prev) => ({
         ...prev,
         [categoryId]: currentLimit
       }));
@@ -103,16 +111,20 @@ export default function Budget() {
     setSubmittingId(categoryId);
     try {
       const token = localStorage.getItem('access_token');
-      await axios.post('http://localhost:8000/api/v1/budget', {
-        category_id: categoryId,
-        limit_amount: Number(amount),
-        period: "monthly"
-      }, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      await axios.post(
+        'http://localhost:8000/api/v1/budget',
+        {
+          category_id: categoryId,
+          limit_amount: Number(amount),
+          period: "monthly"
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` }
+        }
+      );
 
-      setEditingCategoryIds(prev => ({ ...prev, [categoryId]: false }));
-      setLimitInputs(prev => ({ ...prev, [categoryId]: '' }));
+      setEditingCategoryIds((prev) => ({ ...prev, [categoryId]: false }));
+      setLimitInputs((prev) => ({ ...prev, [categoryId]: '' }));
       setSubmittingId(null);
       fetchData();
     } catch (err) {
@@ -124,7 +136,7 @@ export default function Budget() {
   };
 
   const getExistingBudget = (categoryId) => {
-    return budgets.find(b => b.category_id === categoryId || b.category?.id === categoryId);
+    return budgets.find((b) => b.category_id === categoryId || b.category?.id === categoryId);
   };
 
   const totalLimit = budgets.reduce((sum, b) => sum + (b.limit_amount || 0), 0);
@@ -132,8 +144,6 @@ export default function Budget() {
 
   return (
     <main className="flex-1 p-6 md:p-8 max-w-[1800px] mx-auto w-full text-white relative space-y-6">
-      
-      {/* Header Bar - Chuẩn khung kính mờ giao dịch */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-[#1e2330]/60 p-6 rounded-2xl border border-[#252836] backdrop-blur-md">
         <div className="flex items-center gap-4">
           <div className="p-3 bg-blue-500/10 border border-blue-500/20 rounded-2xl text-blue-400">
@@ -145,7 +155,6 @@ export default function Budget() {
           </div>
         </div>
 
-        {/* Khối hiển thị Ngân sách còn lại */}
         <div className="flex items-center gap-3 bg-[#141721] px-5 py-3 rounded-2xl border border-[#2d3142] shadow-inner w-full sm:w-auto justify-between sm:justify-start">
           <div className="p-2 bg-emerald-500/10 rounded-xl text-emerald-400 border border-emerald-500/20">
             <Wallet size={20} />
@@ -159,7 +168,6 @@ export default function Budget() {
         </div>
       </div>
 
-      {/* DANH SÁCH CÁC DANH MỤC */}
       <div className="space-y-4">
         <div className="flex items-center justify-between px-1">
           <h3 className="text-xs font-bold uppercase tracking-wider text-gray-400 flex items-center gap-2">
@@ -174,7 +182,7 @@ export default function Budget() {
           </div>
         ) : categories.length === 0 ? (
           <div className="bg-[#1e2330]/40 p-12 rounded-2xl border border-[#252836] border-dashed text-center text-gray-400 text-sm">
-            Không tìm thấy danh mục nào.
+            Không tìm thấy danh mục chi tiêu nào.
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -187,7 +195,7 @@ export default function Budget() {
               const isEditing = editingCategoryIds[cat.id];
 
               return (
-                <div 
+                <div
                   key={cat.id}
                   className="bg-[#1e2330] hover:bg-[#222736] p-6 rounded-2xl border border-[#252836] hover:border-blue-500/40 transition-all duration-300 flex flex-col justify-between shadow-xl space-y-4 relative overflow-hidden group"
                 >
@@ -221,7 +229,7 @@ export default function Budget() {
                           <span className="text-blue-400 font-bold">Hạn mức: {Number(limit).toLocaleString('vi-VN')} đ</span>
                         </div>
                         <div className="w-full bg-[#1e2330] h-3 rounded-full overflow-hidden p-0.5 border border-[#252836]">
-                          <div 
+                          <div
                             className={`h-full transition-all duration-700 rounded-full ${isOver ? 'bg-gradient-to-r from-rose-600 to-red-500' : 'bg-gradient-to-r from-blue-600 to-indigo-500'}`}
                             style={{ width: `${percent}%` }}
                           ></div>
@@ -276,14 +284,12 @@ export default function Budget() {
                       </div>
                     )}
                   </div>
-
                 </div>
               );
             })}
           </div>
         )}
       </div>
-
     </main>
   );
 }

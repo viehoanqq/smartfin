@@ -18,39 +18,47 @@ from app.models.domain import Category, NLPFeedback
 
 LOGGER = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parents[4]
-_configured_examples = Path(settings.NLP_EXAMPLES_CSV) if settings.NLP_EXAMPLES_CSV else Path("ml/data/category_examples.csv")
+_configured_examples = (
+    Path(settings.NLP_EXAMPLES_CSV)
+    if settings.NLP_EXAMPLES_CSV
+    else Path("ml/data/category_examples.csv")
+)
 EXAMPLES = _configured_examples if _configured_examples.is_absolute() else ROOT / _configured_examples
 THRESHOLD = settings.NLP_CATEGORY_THRESHOLD
 K_NEIGHBORS = max(1, settings.NLP_CATEGORY_K)
 CACHE_DIR = Path(__file__).resolve().parents[3] / "models" / ".cache"
 
-EXPENSE_CATEGORY_NAMES = frozenset({
-    "Ăn uống", "Di chuyển", "Nhà ở", "Hóa đơn", "Mua sắm", "Giải trí",
-    "Sức khỏe", "Giáo dục", "Gia đình", "Quà tặng", "Trả nợ", "Khác",
-})
-INCOME_CATEGORY_NAMES = frozenset({"Lương", "Thưởng", "Thu nợ", "Thu nhập khác", "Hoàn tiền"})
-DISALLOWED_BY_TYPE = {
-    "expense": INCOME_CATEGORY_NAMES | {"Tiết kiệm"},
-    "income": EXPENSE_CATEGORY_NAMES | {"Tiết kiệm"},
-    None: frozenset({"Tiết kiệm"}),
+ALLOWED_TYPES_BY_TXN = {
+    "expense": frozenset({"expense"}),
+    "income": frozenset({"income"}),
+    "saving": frozenset({"saving"}),
+    None: frozenset({"expense", "income", "saving"}),
+}
+
+DEFAULT_CATEGORY_BY_TXN_TYPE = {
+    "income": ("income", "Thu nhập"),
+    "saving": ("saving", "Tiết kiệm"),
 }
 
 
-def infer_txn_type(category_name: str) -> str | None:
-    if category_name in INCOME_CATEGORY_NAMES:
+def _category_type(category: Category) -> str | None:
+    raw_type = getattr(category, "type", None)
+    if raw_type in ("income", "expense", "saving"):
+        return raw_type
+    if category.name == "Thu nhập":
         return "income"
-    if category_name in EXPENSE_CATEGORY_NAMES:
-        return "expense"
-    return None
+    if category.name == "Tiết kiệm":
+        return "saving"
+    return "expense"
+
+
+def infer_txn_type(category: Category) -> str | None:
+    return _category_type(category)
 
 
 def _resolve_category_id(category_name: str, categories: dict[str, Category]) -> int | None:
-    if category_name in categories:
-        return categories[category_name].id
-    # Fallback when DB was seeded via default_categories.py ("Hoàn tiền") instead of 0001_init_schema ("Thu nhập khác").
-    if category_name == "Thu nhập khác" and "Hoàn tiền" in categories:
-        return categories["Hoàn tiền"].id
-    return None
+    cat = categories.get(category_name)
+    return cat.id if cat is not None else None
 
 
 def _cache_file_for_base() -> Path:
@@ -136,34 +144,65 @@ class CategoryClassifier:
         if not self.available() or not EXAMPLES.exists():
             return None
         try:
-            categories = {cat.name: cat for cat in db.query(Category).filter(Category.is_hidden.is_(False)).all()}
-            by_id = {cat.id: cat for cat in categories.values()}
-            disallowed = DISALLOWED_BY_TYPE.get(txn_type, frozenset({"Tiết kiệm"}))
+            visible_cats = db.query(Category).filter(Category.is_hidden.is_(False)).all()
+            allowed_types = ALLOWED_TYPES_BY_TXN.get(txn_type, frozenset({"expense", "income", "saving"}))
+            allowed_cats = [cat for cat in visible_cats if _category_type(cat) in allowed_types]
+            if not allowed_cats:
+                return None
+
+            # Nếu loại đã chốt là "income" hoặc "saving" -> trả thẳng danh mục mặc định tương ứng
+            default_spec = DEFAULT_CATEGORY_BY_TXN_TYPE.get(txn_type)
+            if default_spec is not None:
+                inferred, preferred_name = default_spec
+                default_cat = next(
+                    (cat for cat in allowed_cats if cat.name == preferred_name),
+                    allowed_cats[0],
+                )
+                return {
+                    "category_id": default_cat.id,
+                    "score": 1.0,
+                    "inferred_type": inferred,
+                    "suggestions": [
+                        {
+                            "category_id": default_cat.id,
+                            "category_name": default_cat.name,
+                            "score": 1.0,
+                        }
+                    ],
+                }
+
+            categories_by_name = {cat.name: cat for cat in allowed_cats}
+            by_id = {cat.id: cat for cat in allowed_cats}
+
             rows, base_vectors = self._base_examples()
             labels = []
             base_indices = []
             for i, row in enumerate(rows):
-                cat_id = _resolve_category_id(row["category_name"], categories)
-                if cat_id is not None and by_id[cat_id].name not in disallowed:
+                cat_id = _resolve_category_id(row["category_name"], categories_by_name)
+                if cat_id is not None:
                     labels.append(cat_id)
                     base_indices.append(i)
+
             examples, user_vectors = self._feedback_examples(db, user_id)
             feedback_indices = [
                 i for i, (_, cat_id) in enumerate(examples)
-                if cat_id in by_id and by_id[cat_id].name not in disallowed
+                if cat_id in by_id
             ]
+
             exact = next(
                 (examples[i][1] for i in reversed(feedback_indices)
                  if normalize(examples[i][0]) == normalize(note)),
                 None,
             )
             if exact is not None:
+                matched_cat = by_id[exact]
                 return {
                     "category_id": exact,
                     "score": 1.0,
-                    "inferred_type": infer_txn_type(by_id[exact].name),
-                    "suggestions": [{"category_id": exact, "category_name": by_id[exact].name, "score": 1.0}],
+                    "inferred_type": infer_txn_type(matched_cat),
+                    "suggestions": [{"category_id": exact, "category_name": matched_cat.name, "score": 1.0}],
                 }
+
             if feedback_indices:
                 vectors = (
                     np.vstack([base_vectors[base_indices], user_vectors[feedback_indices]])
@@ -174,18 +213,23 @@ class CategoryClassifier:
                 vectors = base_vectors[base_indices]
             else:
                 return None
+
             query = encode([prepare_note(note)])[0]
             ranked = rank(query, vectors, labels, k=min(K_NEIGHBORS, len(labels)))
-            suggestions = [{"category_id": cat_id, "category_name": by_id[cat_id].name, "score": round(score, 4)}
-                           for cat_id, score, _ in ranked[:3] if cat_id in by_id]
+            suggestions = [
+                {"category_id": cat_id, "category_name": by_id[cat_id].name, "score": round(score, 4)}
+                for cat_id, score, _ in ranked[:3] if cat_id in by_id
+            ]
             if not suggestions:
                 return None
+
             first = suggestions[0]
             selected_id = first["category_id"] if first["score"] >= THRESHOLD else None
+            selected_cat = by_id[selected_id] if selected_id is not None else None
             return {
                 "category_id": selected_id,
                 "score": first["score"],
-                "inferred_type": infer_txn_type(by_id[selected_id].name) if selected_id is not None else None,
+                "inferred_type": infer_txn_type(selected_cat) if selected_cat is not None else None,
                 "suggestions": suggestions,
             }
         except Exception:
