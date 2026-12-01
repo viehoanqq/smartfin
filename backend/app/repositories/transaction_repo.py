@@ -1,12 +1,28 @@
-from datetime import date, datetime
+from datetime import date, datetime, time, timedelta, timezone
 from typing import Dict, List, Optional
 
 from sqlalchemy.orm import Session
-from sqlalchemy.sql import func
 
 from app.core.rules import balance_delta
 from app.models.domain import NLPFeedback, Transaction, Wallet
 from app.schemas.transaction import TransactionCreate
+
+VN_TZ = timezone(timedelta(hours=7))
+
+
+def _now_vn() -> datetime:
+    return datetime.now(VN_TZ)
+
+
+def _to_vn_datetime(value, is_end: bool = False) -> Optional[datetime]:
+    if value is None:
+        return None
+    if isinstance(value, datetime):
+        return value.replace(tzinfo=VN_TZ) if value.tzinfo is None else value.astimezone(VN_TZ)
+    if isinstance(value, date):
+        t = time(23, 59, 59, 999999) if is_end else time(0, 0, 0, 0)
+        return datetime.combine(value, t, tzinfo=VN_TZ)
+    return None
 
 
 def get_wallet_by_id(db: Session, wallet_id: int, user_id: int):
@@ -38,13 +54,14 @@ def create_transaction_atomic(
     txn_in: TransactionCreate,
     amount_delta: int
 ) -> Transaction:
+    txn_dt = _to_vn_datetime(txn_in.txn_date) or _now_vn()
     new_txn = Transaction(
         user_id=user_id,
         wallet_id=txn_in.wallet_id,
         category_id=txn_in.category_id,
         type=txn_in.type,
         amount=txn_in.amount,
-        txn_date=txn_in.txn_date or datetime.now(),
+        txn_date=txn_dt,
         note=txn_in.note,
         source=txn_in.source,
         raw_text=txn_in.raw_text,
@@ -81,6 +98,8 @@ def update_transaction_atomic(
     old_wallet.balance += revert_delta
 
     for key, value in update_fields.items():
+        if key == "txn_date" and value is not None:
+            value = _to_vn_datetime(value)
         setattr(txn, key, value)
 
     new_wallet.balance += apply_delta
@@ -89,35 +108,19 @@ def update_transaction_atomic(
 
 
 def soft_delete_transaction_atomic(db: Session, txn: Transaction, wallet: Wallet, revert_delta: int):
-    try:
-        # 1. Hoàn lại số dư vào ví
-        wallet.balance += revert_delta
-        
-        # 2. Đánh dấu xóa mềm
-        txn.deleted_at = func.now()
-
-        db.commit()
-        return True
-    except Exception as e:
-        db.rollback()
-        raise e
+    wallet.balance += revert_delta
+    txn.delete_at = _now_vn()
+    db.flush()
+    return True
 
 
 def restore_transaction_atomic(db: Session, txn: Transaction, wallet: Wallet, apply_delta: int) -> Transaction:
-    try:
-        # 1. Cộng/Trừ lại số dư vào ví
-        wallet.balance += apply_delta
-        
-        # 2. Gỡ đánh dấu xóa mềm
-        txn.deleted_at = None
+    wallet.balance += apply_delta
+    txn.delete_at = None
+    db.flush()
+    return txn
 
-        db.commit()
-        db.refresh(txn)
-        return txn
-    except Exception as e:
-        db.rollback()
-        raise e
-    
+
 def get_filtered_transactions(
     db: Session,
     user_id: int,
@@ -135,10 +138,13 @@ def get_filtered_transactions(
         Transaction.delete_at.is_(None)
     )
 
-    if from_date:
-        query = query.filter(func.date(Transaction.txn_date) >= from_date)
-    if to_date:
-        query = query.filter(func.date(Transaction.txn_date) <= to_date)
+    start_dt = _to_vn_datetime(from_date, is_end=False)
+    end_dt = _to_vn_datetime(to_date, is_end=True)
+
+    if start_dt is not None:
+        query = query.filter(Transaction.txn_date >= start_dt)
+    if end_dt is not None:
+        query = query.filter(Transaction.txn_date <= end_dt)
     if category_id:
         query = query.filter(Transaction.category_id == category_id)
     if wallet_id:
@@ -162,10 +168,12 @@ def get_filtered_transactions(
 def get_all_for_export(db: Session, user_id: int, from_date: Optional[date] = None, to_date: Optional[date] = None):
     """Lấy toàn bộ giao dịch (không phân trang) để xuất ra file CSV"""
     query = db.query(Transaction).filter(Transaction.user_id == user_id, Transaction.delete_at.is_(None))
-    if from_date:
-        query = query.filter(func.date(Transaction.txn_date) >= from_date)
-    if to_date:
-        query = query.filter(func.date(Transaction.txn_date) <= to_date)
+    start_dt = _to_vn_datetime(from_date, is_end=False)
+    end_dt = _to_vn_datetime(to_date, is_end=True)
+    if start_dt is not None:
+        query = query.filter(Transaction.txn_date >= start_dt)
+    if end_dt is not None:
+        query = query.filter(Transaction.txn_date <= end_dt)
     return query.order_by(Transaction.txn_date.desc()).all()
 
 
@@ -176,14 +184,16 @@ def create_bulk_transactions_atomic(
     wallets_map: Dict[int, Wallet]
 ) -> List[Transaction]:
     created_txns = []
+    now_dt = _now_vn()
     for txn_in in transactions_in:
+        txn_dt = _to_vn_datetime(txn_in.txn_date) or now_dt
         new_txn = Transaction(
             user_id=user_id,
             wallet_id=txn_in.wallet_id,
             category_id=txn_in.category_id,
             type=txn_in.type,
             amount=txn_in.amount,
-            txn_date=txn_in.txn_date or datetime.now(),
+            txn_date=txn_dt,
             note=txn_in.note,
             source=txn_in.source,
             raw_text=txn_in.raw_text,

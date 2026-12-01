@@ -48,6 +48,7 @@ class Category(Base):
     __tablename__ = "categories"
     id = Column(BigInteger, primary_key=True, index=True)
     name = Column(String(50), nullable=False)
+    type = Column(String(50), nullable=False, default="expense", server_default=text("'expense'"))  # expense | income | saving
     keywords = Column(ARRAY(Text))
     is_hidden = Column(Boolean, default=False, nullable=False, server_default=text("false"))
 
@@ -98,6 +99,7 @@ class Transaction(Base):
     create_at = Column(DateTime(timezone=True), server_default=func.now())
     delete_at = Column(DateTime(timezone=True), nullable=True)
 
+
 # 5. Bảng saving_goals
 class SavingGoal(Base):
     __tablename__ = "saving_goals"
@@ -147,6 +149,7 @@ class Notification(Base):
     content = Column(Text)
     is_read = Column(Boolean, default=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
 
 # 10. Bảng chat_sessions
 class ChatSession(Base):

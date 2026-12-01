@@ -18,6 +18,18 @@ const formatCompactVND = (amount) => {
   return `${val}`;
 };
 
+const parseTransactionDate = (txn, fallbackDate) => {
+  const rawDate = txn?.txn_date || txn?.created_at || txn?.create_at;
+  if (!rawDate) return fallbackDate;
+  // Nếu chuỗi không có Z hoặc offset múi giờ (+HH:MM / -HH:MM), coi như giờ địa phương (+07:00)
+  const normalized =
+    typeof rawDate === 'string' && !/[zZ]|[+-]\d{2}:?\d{2}$/.test(rawDate)
+      ? rawDate.replace(' ', 'T') + '+07:00'
+      : rawDate;
+  const parsed = new Date(normalized);
+  return Number.isNaN(parsed.getTime()) ? fallbackDate : parsed;
+};
+
 const OverviewCards = () => {
   const [totalIncome, setTotalIncome] = useState(0);
   const [totalExpense, setTotalExpense] = useState(0);
@@ -39,11 +51,7 @@ const OverviewCards = () => {
         const firstDayOfMonth = toLocalISODate(new Date(now.getFullYear(), now.getMonth(), 1));
         const lastDayOfMonth = toLocalISODate(new Date(now.getFullYear(), now.getMonth() + 1, 0));
 
-        const [walletRes, txnRes, catRes] = await Promise.all([
-          axios.get(`${API_BASE}/wallets/me`, { headers }).catch((e) => {
-            console.error('Lỗi tải ví:', e);
-            return null;
-          }),
+        const [expenseRes, incomeRes, catRes] = await Promise.all([
           axios
             .get(`${API_BASE}/transactions`, {
               headers,
@@ -59,18 +67,26 @@ const OverviewCards = () => {
               console.error('Lỗi tải giao dịch chi tiêu:', e);
               return null;
             }),
+          axios
+            .get(`${API_BASE}/transactions`, {
+              headers,
+              params: {
+                type: 'income',
+                from: firstDayOfMonth,
+                to: lastDayOfMonth,
+                page: 1,
+                size: 100,
+              },
+            })
+            .catch((e) => {
+              console.error('Lỗi tải giao dịch thu nhập:', e);
+              return null;
+            }),
           axios.get(`${API_BASE}/categories`, { headers }).catch((e) => {
             console.error('Lỗi tải danh mục:', e);
             return null;
           }),
         ]);
-
-        if (walletRes?.data) {
-          const initial = Number(walletRes.data.initial_balance || 0);
-          const current = Number(walletRes.data.balance || 0);
-          setTotalIncome(initial);
-          setTotalExpense(Math.max(0, initial - current));
-        }
 
         const categoriesMap = {};
         const rawCats = Array.isArray(catRes?.data)
@@ -80,26 +96,47 @@ const OverviewCards = () => {
           categoriesMap[c.id] = c.name;
         });
 
-        const rawTxns = Array.isArray(txnRes?.data)
-          ? txnRes.data
-          : txnRes?.data?.items || txnRes?.data?.data || txnRes?.data?.transactions || [];
+        const rawExpenseTxns = Array.isArray(expenseRes?.data)
+          ? expenseRes.data
+          : expenseRes?.data?.items || expenseRes?.data?.data || expenseRes?.data?.transactions || [];
+
+        const rawIncomeTxns = Array.isArray(incomeRes?.data)
+          ? incomeRes.data
+          : incomeRes?.data?.items || incomeRes?.data?.data || incomeRes?.data?.transactions || [];
 
         const currentMonth = now.getMonth();
         const currentYear = now.getFullYear();
 
-        const expenseTxns = rawTxns.filter((t) => {
+        const activeExpenseTxns = rawExpenseTxns.filter((t) => {
+          if (t.delete_at || t.deleted_at) return false;
           if (String(t.type || '').toLowerCase() !== 'expense') return false;
-          const rawDate = t.created_at || t.create_at || t.txn_date;
-          if (!rawDate) return true;
-          const d = new Date(rawDate);
-          if (Number.isNaN(d.getTime())) return true;
+          const d = parseTransactionDate(t, now);
           return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
         });
 
-        if (expenseTxns.length > 0) {
+        const activeIncomeTxns = rawIncomeTxns.filter((t) => {
+          if (t.delete_at || t.deleted_at) return false;
+          if (String(t.type || '').toLowerCase() !== 'income') return false;
+          const d = parseTransactionDate(t, now);
+          return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
+        });
+
+        const monthExpenseSum = activeExpenseTxns.reduce(
+          (acc, t) => acc + Math.abs(Number(t.amount || 0)),
+          0
+        );
+        const monthIncomeSum = activeIncomeTxns.reduce(
+          (acc, t) => acc + Math.abs(Number(t.amount || 0)),
+          0
+        );
+
+        setTotalIncome(monthIncomeSum);
+        setTotalExpense(monthExpenseSum);
+
+        if (activeExpenseTxns.length > 0) {
           const grouped = {};
 
-          expenseTxns.forEach((t) => {
+          activeExpenseTxns.forEach((t) => {
             const catName = t.category_id != null ? categoriesMap[t.category_id] : null;
             const key =
               t.category_id != null
@@ -114,9 +151,8 @@ const OverviewCards = () => {
             const amt = Math.abs(Number(t.amount || 0));
             grouped[key].total += amt;
 
-            const rawDate = t.created_at || t.create_at || t.txn_date;
-            const d = rawDate ? new Date(rawDate) : now;
-            const dayOfMonth = Number.isNaN(d.getTime()) ? now.getDate() : d.getDate();
+            const d = parseTransactionDate(t, now);
+            const dayOfMonth = d.getDate();
             const weekIdx = Math.min(3, Math.floor((dayOfMonth - 1) / 7));
             grouped[key].weeks[weekIdx] += amt;
           });

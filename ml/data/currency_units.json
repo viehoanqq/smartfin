@@ -1,0 +1,7 @@
+{
+  "million": ["triệu", "tr", "m", "củ"],
+  "hundred": ["trăm"],
+  "lit": ["lít", "lit"],
+  "thousand": ["nghìn", "ngàn", "k"],
+  "dong": ["đồng", "đ"]
+}

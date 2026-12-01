@@ -1,0 +1,14 @@
+{"tokens": ["sáng", "đi", "grab", "25k,", "mua", "60k", "thịt", "với", "12k", "đậu", "bắp", "và", "trà", "đá", "8k", "rồi", "tip", "shipper", "15k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["nhận", "lương", "10", "triệu,", "vé", "xe", "50k,", "ăn", "phở", "45k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX"]}
+{"tokens": ["bún", "chả", "40k", "rồi", "trà", "sữa", "32k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX"]}
+{"tokens": ["cơm", "gà", "38k,", "gửi", "xe", "5k,", "cà", "phê", "đen", "20k"], "labels": ["B-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["mua", "thuốc", "75k", "sau", "đó", "đi", "grab", "34k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX"]}
+{"tokens": ["ăn", "xôi", "20k", "xong", "rồi", "uống", "sữa", "đậu", "nành", "12k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["uống", "trà", "sữa", "35k", "tiện", "thể", "mua", "snack", "15k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX"]}
+{"tokens": ["mua", "cá", "80k", "cộng", "thêm", "hành", "ngò", "10k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX"]}
+{"tokens": ["thu", "tiền", "hàng", "600k", "nhưng", "trả", "ship", "35k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX"]}
+{"tokens": ["ăn", "mì", "40k", "-", "nước", "ngọt", "15k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX"]}
+{"tokens": ["bánh", "mì", "18k", "cà", "phê", "22k"], "labels": ["B-TX", "I-TX", "I-TX", "B-TX", "I-TX", "I-TX"]}
+{"tokens": ["mua", "thịt", "heo", "và", "rau", "củ", "hết", "95k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["đặt", "grab", "bike", "đi", "làm", "24k"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX"]}
+{"tokens": ["nhận", "lương", "tháng", "này", "12", "triệu"], "labels": ["B-TX", "I-TX", "I-TX", "I-TX", "I-TX", "I-TX"]}

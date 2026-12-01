@@ -1,5 +1,5 @@
 import csv
-from datetime import date, datetime
+from datetime import date, datetime, time, timedelta, timezone
 import io
 import math
 from typing import Optional
@@ -7,15 +7,45 @@ from fastapi import HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
 from app.core.rules import balance_delta
-from app.models import GoalContribution, SavingGoal
+from app.models import Budget, GoalContribution, SavingGoal
 from app.repositories import transaction_repo
 from app.schemas.transaction import TransactionBulkCreate, TransactionCreate, TransactionUpdate
+from app.services.analytics_service import AnalyticsService
 from app.services.budget_service import BudgetService
 
 SAVING_LOCKED_MSG = "Giao dịch tiết kiệm được quản lý ở mục Mục tiêu tiết kiệm, không sửa hoặc xóa tại đây"
+MISSING_BUDGET_MSG = "Bạn chưa thiết lập ngân sách cho danh mục này. Vui lòng vào mục Ngân sách đặt hạn mức trước khi lưu giao dịch chi."
+VN_TZ = timezone(timedelta(hours=7))
+
+
+def _now_vn() -> datetime:
+    return datetime.now(VN_TZ)
+
+
+def _to_vn_datetime(value, is_end: bool = False) -> Optional[datetime]:
+    if value is None:
+        return None
+    if isinstance(value, datetime):
+        return value.replace(tzinfo=VN_TZ) if value.tzinfo is None else value.astimezone(VN_TZ)
+    if isinstance(value, date):
+        t = time(23, 59, 59, 999999) if is_end else time(0, 0, 0, 0)
+        return datetime.combine(value, t, tzinfo=VN_TZ)
+    return None
 
 
 class TransactionService:
+
+    @staticmethod
+    def _extract_goal_id(data) -> Optional[int]:
+        if isinstance(data, dict):
+            raw = data.get("goal_id") or data.get("saving_goal_id") or data.get("saving_id")
+        else:
+            raw = (
+                getattr(data, "goal_id", None)
+                or getattr(data, "saving_goal_id", None)
+                or getattr(data, "saving_id", None)
+            )
+        return int(raw) if raw is not None else None
 
     @staticmethod
     def _validate_wallet_balance(wallet, delta: float | int, action_label: str = "thực hiện giao dịch"):
@@ -26,9 +56,20 @@ class TransactionService:
             )
 
     @staticmethod
+    def _require_budget_for_expense(db: Session, user_id: int, txn_type: str, category_id: Optional[int], txn_date):
+        if txn_type != "expense":
+            return None
+        effective_dt = _to_vn_datetime(txn_date) or _now_vn()
+        matched_budget = BudgetService.find_matching_budget(db, user_id, category_id, effective_dt)
+        if not matched_budget:
+            raise HTTPException(status_code=400, detail=MISSING_BUDGET_MSG)
+        return matched_budget
+
+    @staticmethod
     def _attach_and_sync_budget(db: Session, user_id: int, txn, txn_type: str, category_id: Optional[int], txn_date):
+        effective_dt = _to_vn_datetime(txn_date) or _now_vn()
         matched_budget = (
-            BudgetService.find_matching_budget(db, user_id, category_id, txn_date)
+            TransactionService._require_budget_for_expense(db, user_id, txn_type, category_id, effective_dt)
             if txn_type == "expense"
             else None
         )
@@ -40,13 +81,18 @@ class TransactionService:
 
         if new_budget_id:
             BudgetService.sync_budget_spent(db, new_budget_id)
+            budget = db.query(Budget).filter(Budget.id == new_budget_id).first()
+            if budget is not None:
+                AnalyticsService.notify_for_budget(db=db, user_id=user_id, budget=budget)
 
     @staticmethod
     def _attach_and_sync_saving(db: Session, user_id: int, txn, data: TransactionCreate):
-        if data.type != "saving":
+        txn_type = data.get("type") if isinstance(data, dict) else getattr(data, "type", None)
+        if txn_type != "saving":
             return
 
-        goal_id = getattr(data, "goal_id", None) or getattr(data, "saving_id", None)
+        amount = int(data.get("amount") if isinstance(data, dict) else getattr(data, "amount", 0) or 0)
+        goal_id = TransactionService._extract_goal_id(data)
         if not goal_id:
             raise HTTPException(status_code=400, detail="Vui lòng chọn mục tiêu tiết kiệm")
 
@@ -61,15 +107,16 @@ class TransactionService:
         if getattr(goal, "status", "active") != "active":
             raise HTTPException(status_code=400, detail="Mục tiêu tiết kiệm này đã hoàn thành hoặc không còn hoạt động")
 
+        contributed_at = _to_vn_datetime(getattr(txn, "txn_date", None)) or _now_vn()
         contribution = GoalContribution(
             goal_id=goal.id,
             transactions_id=txn.id,
-            amount=int(data.amount),
-            contributed_at=txn.txn_date or datetime.now(),
+            amount=amount,
+            contributed_at=contributed_at,
         )
         db.add(contribution)
 
-        goal.current_amount = int(goal.current_amount or 0) + int(data.amount)
+        goal.current_amount = int(goal.current_amount or 0) + amount
         if getattr(goal, "target_amount", None) and goal.current_amount >= int(goal.target_amount):
             if hasattr(goal, "status"):
                 goal.status = "completed"
@@ -88,10 +135,26 @@ class TransactionService:
         if not wallet:
             raise HTTPException(status_code=422, detail="Ví không tồn tại hoặc không thuộc người dùng")
 
+        raw_txn_date = getattr(data, "txn_date", None)
+        txn_date = _to_vn_datetime(raw_txn_date) or _now_vn()
+
+        TransactionService._require_budget_for_expense(
+            db=db,
+            user_id=user_id,
+            txn_type=data.type,
+            category_id=data.category_id,
+            txn_date=txn_date,
+        )
+
         amount_delta = balance_delta(data.type, data.amount)
         TransactionService._validate_wallet_balance(wallet, amount_delta, "tạo giao dịch")
 
         try:
+            if raw_txn_date is None and hasattr(data, "txn_date"):
+                data.txn_date = txn_date
+            elif raw_txn_date is not None and hasattr(data, "txn_date"):
+                data.txn_date = txn_date
+
             txn = transaction_repo.create_transaction_atomic(
                 db=db,
                 user_id=user_id,
@@ -99,15 +162,20 @@ class TransactionService:
                 txn_in=data,
                 amount_delta=amount_delta
             )
+            if getattr(txn, "txn_date", None) is None:
+                txn.txn_date = txn_date
+            else:
+                txn.txn_date = _to_vn_datetime(txn.txn_date) or txn_date
+
             TransactionService._attach_and_sync_saving(db=db, user_id=user_id, txn=txn, data=data)
-            txn_date = getattr(data, "txn_date", None) or getattr(txn, "txn_date", None)
+            effective_txn_date = _to_vn_datetime(getattr(txn, "txn_date", None)) or txn_date
             TransactionService._attach_and_sync_budget(
                 db=db,
                 user_id=user_id,
                 txn=txn,
                 txn_type=data.type,
                 category_id=data.category_id,
-                txn_date=txn_date
+                txn_date=effective_txn_date
             )
             db.commit()
             db.refresh(txn)
@@ -135,11 +203,22 @@ class TransactionService:
         if "amount" in update_fields and update_fields["amount"] is not None and update_fields["amount"] <= 0:
             raise HTTPException(status_code=400, detail="Số tiền giao dịch phải lớn hơn 0")
 
+        if "txn_date" in update_fields and update_fields["txn_date"] is not None:
+            update_fields["txn_date"] = _to_vn_datetime(update_fields["txn_date"])
+
         new_wallet_id = update_fields.get("wallet_id", txn.wallet_id)
         new_type = update_fields.get("type", txn.type)
         new_amount = update_fields.get("amount", txn.amount)
         new_category_id = update_fields.get("category_id", txn.category_id)
-        new_txn_date = update_fields.get("txn_date", txn.txn_date)
+        new_txn_date = _to_vn_datetime(update_fields.get("txn_date", txn.txn_date)) or _now_vn()
+
+        TransactionService._require_budget_for_expense(
+            db=db,
+            user_id=user_id,
+            txn_type=new_type,
+            category_id=new_category_id,
+            txn_date=new_txn_date,
+        )
 
         new_wallet = (
             old_wallet
@@ -298,10 +377,21 @@ class TransactionService:
                 raise HTTPException(status_code=422, detail=f"Ví ID {w_id} không tồn tại hoặc không thuộc người dùng")
             wallets_map[w_id] = wallet
 
+        now_dt = _now_vn()
         projected_deltas = {w_id: 0 for w_id in unique_wallet_ids}
         for t in bulk_in.transactions:
             if t.amount <= 0:
                 raise HTTPException(status_code=400, detail="Số tiền giao dịch phải lớn hơn 0")
+            effective_dt = _to_vn_datetime(getattr(t, "txn_date", None)) or now_dt
+            if hasattr(t, "txn_date"):
+                t.txn_date = effective_dt
+            TransactionService._require_budget_for_expense(
+                db=db,
+                user_id=user_id,
+                txn_type=t.type,
+                category_id=t.category_id,
+                txn_date=effective_dt,
+            )
             projected_deltas[t.wallet_id] += balance_delta(t.type, t.amount)
 
         for w_id, total_delta in projected_deltas.items():
@@ -316,14 +406,17 @@ class TransactionService:
             )
             synced_budget_ids = set()
             for txn, t_in in zip(created_txns, bulk_in.transactions):
+                if getattr(txn, "txn_date", None) is None:
+                    txn.txn_date = _to_vn_datetime(getattr(t_in, "txn_date", None)) or now_dt
+                else:
+                    txn.txn_date = _to_vn_datetime(txn.txn_date) or now_dt
+
                 if txn.type == "saving":
                     TransactionService._attach_and_sync_saving(db=db, user_id=user_id, txn=txn, data=t_in)
-                matched_budget = (
-                    BudgetService.find_matching_budget(db, user_id, txn.category_id, txn.txn_date)
-                    if txn.type == "expense"
-                    else None
-                )
-                if matched_budget:
+                if txn.type == "expense":
+                    matched_budget = TransactionService._require_budget_for_expense(
+                        db, user_id, txn.type, txn.category_id, txn.txn_date
+                    )
                     txn.budget_id = matched_budget.id
                     synced_budget_ids.add(matched_budget.id)
 
@@ -331,6 +424,9 @@ class TransactionService:
                 db.flush()
                 for b_id in synced_budget_ids:
                     BudgetService.sync_budget_spent(db, b_id)
+                    budget = db.query(Budget).filter(Budget.id == b_id).first()
+                    if budget is not None:
+                        AnalyticsService.notify_for_budget(db=db, user_id=user_id, budget=budget)
 
             db.commit()
             return created_txns
@@ -352,9 +448,10 @@ class TransactionService:
         writer.writerow(["ID", "Ngày giao dịch", "Loại", "Số tiền", "Ví ID", "Danh mục ID", "Ghi chú", "Nguồn"])
 
         for t in txns:
+            vn_dt = _to_vn_datetime(t.txn_date)
             writer.writerow([
                 t.id,
-                t.txn_date.strftime("%Y-%m-%d %H:%M:%S") if t.txn_date else "",
+                vn_dt.strftime("%Y-%m-%d %H:%M:%S") if vn_dt else "",
                 t.type,
                 t.amount,
                 t.wallet_id,
@@ -398,7 +495,7 @@ class TransactionService:
                     "category_id": category_id,
                     "type": txn_type,
                     "amount": amount,
-                    "txn_date": row.get("txn_date") or datetime.now(),
+                    "txn_date": row.get("txn_date") or _now_vn(),
                     "note": row.get("note", ""),
                     "is_valid": is_valid,
                     "error_message": error_msg

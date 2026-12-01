@@ -1,110 +1,214 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Bell, X } from 'lucide-react';
-import { notificationAPI } from '../../services/notificationAPI';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import axios from 'axios';
+import { Bell, CheckCheck, AlertTriangle, Sparkles, Info } from 'lucide-react';
+
+const API_BASE = 'http://localhost:8000/api/v1';
 
 export default function NotificationBell() {
   const [open, setOpen] = useState(false);
-  const [count, setCount] = useState(0);
-  const [data, setData] = useState({ items: [], total: 0 });
-  const [page, setPage] = useState(1);
-  const [error, setError] = useState('');
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const root = useRef(null);
-  const generation = useRef(0);
-  const mounted = useRef(false);
 
-  const refresh = useCallback(async (quiet = false) => {
-    const request = ++generation.current;
-    if (!quiet) setLoading(true);
-    try {
-      const [unread, list] = await Promise.all([
-        notificationAPI.unreadCount(), open ? notificationAPI.list(page) : Promise.resolve(null),
-      ]);
-      if (!mounted.current || request !== generation.current) return;
-      setCount(unread.unread_count);
-      if (list) setData(list);
-      setError('');
-    } catch {
-      if (mounted.current && request === generation.current) setError('Không tải được thông báo. Vui lòng thử lại.');
-    } finally {
-      if (mounted.current && request === generation.current) setLoading(false);
-    }
-  }, [open, page]);
+  const openRef = useRef(false);
+  const boxRef = useRef(null);
 
   useEffect(() => {
-    mounted.current = true;
-    const initial = setTimeout(() => refresh(), 0);
-    const timer = setInterval(() => { if (!document.hidden) refresh(true); }, 30000);
-    const onChanged = () => refresh(true);
-    window.addEventListener('notifications-changed', onChanged);
-    return () => {
-      mounted.current = false;
-      generation.current += 1;
-      clearTimeout(initial);
-      clearInterval(timer);
-      window.removeEventListener('notifications-changed', onChanged);
-    };
-  }, [refresh]);
-
-  useEffect(() => {
-    if (!open) return;
-    const dismiss = (event) => {
-      if (event.type === 'keydown' ? event.key === 'Escape' : !root.current?.contains(event.target)) setOpen(false);
-    };
-    document.addEventListener('pointerdown', dismiss);
-    document.addEventListener('keydown', dismiss);
-    return () => {
-      document.removeEventListener('pointerdown', dismiss);
-      document.removeEventListener('keydown', dismiss);
-    };
+    openRef.current = open;
   }, [open]);
 
-  const markRead = async (id) => {
-    setSaving(true);
+  const getHeaders = () => {
+    const token =
+      localStorage.getItem('access_token') ||
+      localStorage.getItem('token') ||
+      '';
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  };
+
+  const fetchUnreadCount = useCallback(async () => {
     try {
-      if (id === undefined) await notificationAPI.markAllRead();
-      else await notificationAPI.markRead(id);
-      await refresh(true);
-    } catch {
-      setError('Không cập nhật được trạng thái thông báo. Vui lòng thử lại.');
+      const res = await axios.get(`${API_BASE}/notifications/unread-count`, {
+        headers: getHeaders(),
+      });
+      const count = res.data?.unread_count ?? res.data?.count ?? 0;
+      setUnreadCount(Number(count) || 0);
+    } catch (err) {
+      console.error('Lỗi lấy số thông báo chưa đọc:', err);
+    }
+  }, []);
+
+  const fetchNotifications = useCallback(async (showSpinner = false) => {
+    if (showSpinner) setLoading(true);
+    try {
+      const res = await axios.get(`${API_BASE}/notifications?page=1&page_size=10`, {
+        headers: getHeaders(),
+      });
+      const list = Array.isArray(res.data?.items)
+        ? res.data.items
+        : Array.isArray(res.data)
+          ? res.data
+          : [];
+      setItems(list);
+    } catch (err) {
+      console.error('Lỗi tải danh sách thông báo:', err);
     } finally {
-      setSaving(false);
+      if (showSpinner) setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchUnreadCount();
+
+    const handleRefresh = () => {
+      fetchUnreadCount();
+      if (openRef.current) {
+        fetchNotifications(false);
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        handleRefresh();
+      }
+    };
+
+    window.addEventListener('smartfin:notifications:refresh', handleRefresh);
+    window.addEventListener('focus', handleRefresh);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      window.removeEventListener('smartfin:notifications:refresh', handleRefresh);
+      window.removeEventListener('focus', handleRefresh);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [fetchUnreadCount, fetchNotifications]);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (boxRef.current && !boxRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleToggleOpen = () => {
+    const nextState = !open;
+    setOpen(nextState);
+    if (nextState) {
+      fetchUnreadCount();
+      fetchNotifications(true);
     }
   };
 
+  const handleMarkRead = async (notif) => {
+    if (notif.is_read) return;
+    try {
+      await axios.patch(`${API_BASE}/notifications/${notif.id}/read`, {}, {
+        headers: getHeaders(),
+      });
+      setItems((prev) =>
+        prev.map((item) => (item.id === notif.id ? { ...item, is_read: true } : item))
+      );
+      setUnreadCount((prev) => Math.max(0, prev - 1));
+    } catch (err) {
+      console.error('Lỗi đánh dấu đã đọc:', err);
+    }
+  };
+
+  const handleMarkAllRead = async () => {
+    try {
+      await axios.patch(`${API_BASE}/notifications/read-all`, {}, {
+        headers: getHeaders(),
+      });
+      setItems((prev) => prev.map((item) => ({ ...item, is_read: true })));
+      setUnreadCount(0);
+    } catch (err) {
+      console.error('Lỗi đánh dấu tất cả đã đọc:', err);
+    }
+  };
+
+  const renderTypeIcon = (type) => {
+    if (type === 'budget_warning' || type === 'budget_exceeded') {
+      return <AlertTriangle size={15} className="text-amber-400 shrink-0 mt-0.5" />;
+    }
+    if (type === 'anomaly_expense') {
+      return <Sparkles size={15} className="text-rose-400 shrink-0 mt-0.5" />;
+    }
+    return <Info size={15} className="text-blue-400 shrink-0 mt-0.5" />;
+  };
+
   return (
-    <div className="relative" ref={root}>
-      <button type="button" aria-label={`Thông báo, ${count} chưa đọc`} aria-expanded={open}
-        aria-controls="notification-panel" onClick={() => { setOpen(!open); setPage(1); }}
-        className="relative w-10 h-10 rounded-full bg-[#181920] border border-[#2d3142] flex items-center justify-center text-gray-400 hover:text-white">
+    <div className="relative" ref={boxRef}>
+      <button
+        type="button"
+        onClick={handleToggleOpen}
+        className="relative p-2.5 rounded-xl bg-[#141721] hover:bg-[#1e2330] text-gray-300 hover:text-white border border-[#252836] transition-all cursor-pointer"
+        title="Thông báo"
+      >
         <Bell size={18} />
-        {count > 0 && <span className="absolute -top-1 -right-1 min-w-5 px-1 rounded-full bg-rose-500 text-white text-xs">{count > 99 ? '99+' : count}</span>}
+        {unreadCount > 0 && (
+          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
+            {unreadCount > 99 ? '99+' : unreadCount}
+          </span>
+        )}
       </button>
-      {open && <section id="notification-panel" aria-label="Thông báo" className="absolute right-0 mt-3 w-[min(360px,90vw)] rounded-2xl bg-[#1a1c24] border border-[#2d3142] shadow-xl text-white z-50">
-        <div className="flex items-center justify-between p-4 border-b border-[#2d3142]">
-          <h2 className="font-semibold">Thông báo</h2>
-          <button type="button" onClick={() => setOpen(false)} aria-label="Đóng thông báo"><X size={18} /></button>
+
+      {open && (
+        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-[#1a1f2e] border border-[#2d3347] rounded-2xl shadow-2xl z-50 overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-[#252836] bg-[#141721]/80">
+            <span className="text-xs font-bold uppercase tracking-wider text-white">
+              Thông báo ({unreadCount} chưa đọc)
+            </span>
+            {unreadCount > 0 && (
+              <button
+                type="button"
+                onClick={handleMarkAllRead}
+                className="flex items-center gap-1 text-[11px] font-semibold text-blue-400 hover:text-blue-300 cursor-pointer"
+              >
+                <CheckCheck size={14} /> Đọc tất cả
+              </button>
+            )}
+          </div>
+
+          <div className="max-h-96 overflow-y-auto divide-y divide-[#252836]">
+            {loading ? (
+              <div className="py-8 text-center text-xs text-gray-400">Đang tải thông báo...</div>
+            ) : items.length === 0 ? (
+              <div className="py-8 px-4 text-center text-xs text-gray-400">
+                Chưa có thông báo nào. Mở trang Phân tích để quét cảnh báo mới.
+              </div>
+            ) : (
+              items.map((n) => (
+                <div
+                  key={n.id}
+                  onClick={() => handleMarkRead(n)}
+                  className={`p-3.5 flex items-start gap-3 transition-colors cursor-pointer ${
+                    n.is_read ? 'bg-transparent opacity-75' : 'bg-blue-500/5 hover:bg-blue-500/10'
+                  }`}
+                >
+                  {renderTypeIcon(n.type)}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-bold text-white truncate">{n.title}</p>
+                      {!n.is_read && (
+                        <span className="w-2 h-2 rounded-full bg-blue-400 shrink-0" />
+                      )}
+                    </div>
+                    <p className="text-xs text-gray-300 mt-1 leading-relaxed">{n.content}</p>
+                    {n.created_at && (
+                      <p className="text-[10px] text-gray-500 mt-1">
+                        {new Date(n.created_at).toLocaleString('vi-VN')}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
         </div>
-        <button type="button" disabled={saving || count === 0} onClick={() => markRead()}
-          className="px-4 py-3 text-sm text-blue-400 disabled:opacity-50">Đánh dấu tất cả đã đọc</button>
-        {error && <div className="px-4 text-sm text-rose-400" role="alert">{error} <button type="button" onClick={() => refresh()}>Thử lại</button></div>}
-        <div className="max-h-80 overflow-y-auto" aria-busy={loading}>
-          {loading ? <p className="p-4 text-gray-400">Đang tải...</p> : data.items.length === 0 ? <p className="p-4 text-gray-400">Chưa có thông báo.</p> : data.items.map((item) => (
-            <button type="button" key={item.id} disabled={saving || item.is_read} onClick={() => markRead(item.id)}
-              className={`w-full text-left p-4 border-t border-[#2d3142] ${item.is_read ? 'text-gray-400' : 'bg-blue-500/10 text-white hover:bg-blue-500/20'}`}>
-              <p className="text-sm font-semibold">{!item.is_read && <span aria-label="Chưa đọc" className="text-blue-400">● </span>}{item.title}</p>
-              <p className="text-sm mt-1">{item.content}</p>
-              <time className="text-xs text-gray-400 mt-2 block">{new Date(item.created_at).toLocaleString('vi-VN')}</time>
-            </button>
-          ))}
-        </div>
-        <div className="flex justify-between p-3 text-sm border-t border-[#2d3142]">
-          <button type="button" disabled={loading || page <= 1} onClick={() => setPage(page - 1)} className="disabled:opacity-40">Trước</button>
-          <span>Trang {page}</span>
-          <button type="button" disabled={loading || page * 10 >= data.total} onClick={() => setPage(page + 1)} className="disabled:opacity-40">Sau</button>
-        </div>
-      </section>}
+      )}
     </div>
   );
 }

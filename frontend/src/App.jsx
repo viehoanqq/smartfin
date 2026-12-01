@@ -15,6 +15,7 @@ import Savings from './pages/customer/Savings';
 import SavingDetail from './pages/customer/SavingDetail';
 import Wallets from './pages/customer/Wallets';
 import Budgets from './pages/customer/Budgets';
+import Analytics from './pages/customer/Analytics';
 
 import Customers from './pages/admin/Customers';
 import AdminTransactions from './pages/admin/AdminTransactions';
@@ -83,6 +84,7 @@ export default function App() {
             <Route path="/savings/:id" element={<SavingDetail />} />
             <Route path="/wallets" element={<Wallets />} /> 
             <Route path="/budget" element={<Budgets />} /> 
+            <Route path="/analytics" element={<Analytics />} /> 
           </Route>
           
 
