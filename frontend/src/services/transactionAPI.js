@@ -18,6 +18,11 @@ export const transactionAPI = {
     return response.data ?? response;
   },
 
+  getById: async (txnId) => {
+    const response = await axiosClient.get(`/transactions/${txnId}`);
+    return response.data ?? response;
+  },
+
   /**
    * 2. Tạo 1 giao dịch mới (Dùng cho form nhập thủ công UC02 hoặc đơn lẻ từ NLP)
    * @param {Object} data - { wallet_id, category_id, type, amount, txn_date, note, source, ... }

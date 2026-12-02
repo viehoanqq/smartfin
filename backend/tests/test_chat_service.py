@@ -88,9 +88,15 @@ def test_out_of_scope_filtering():
     assert _is_out_of_scope("Thời tiết Hà Nội hôm nay thế nào?") is True
     assert _is_out_of_scope("Viết code python sắp xếp mảng giúp tôi") is True
     assert _is_out_of_scope("Thủ đô của Pháp là gì?") is True
+    assert _is_out_of_scope("cho tôi công thức pytagor") is True
+    assert _is_out_of_scope("định lý pitago là gì") is True
+    assert _is_out_of_scope("kể chuyện cười đi") is True
     assert _is_out_of_scope("Tháng này tôi chi bao nhiêu tiền?") is False
+    assert _is_out_of_scope("tháng này tiêu hết nhiu") is False
+    assert _is_out_of_scope("Tóm tắt lại ngắn gọn số vừa rồi") is False
     assert _is_out_of_scope("Tôi muốn mua laptop 25 triệu trong 6 tháng") is False
     assert _is_out_of_scope("SmartFin hỗ trợ những tính năng gì?") is False
+    assert _is_out_of_scope("Chào bạn, bạn hỗ trợ được gì?") is False
 
 
 def test_advisory_metrics_uses_only_matched_goal_saved_amount():

@@ -73,11 +73,13 @@ export default function NotificationBell() {
     };
 
     window.addEventListener('smartfin:notifications:refresh', handleRefresh);
+    window.addEventListener('notifications-changed', handleRefresh);
     window.addEventListener('focus', handleRefresh);
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
       window.removeEventListener('smartfin:notifications:refresh', handleRefresh);
+      window.removeEventListener('notifications-changed', handleRefresh);
       window.removeEventListener('focus', handleRefresh);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
@@ -130,10 +132,15 @@ export default function NotificationBell() {
   };
 
   const renderTypeIcon = (type) => {
-    if (type === 'budget_warning' || type === 'budget_exceeded') {
+    if (
+      type === 'budget_warning' ||
+      type === 'budget_exceeded' ||
+      type === 'budget_80' ||
+      type === 'budget_100'
+    ) {
       return <AlertTriangle size={15} className="text-amber-400 shrink-0 mt-0.5" />;
     }
-    if (type === 'anomaly_expense') {
+    if (type === 'anomaly_expense' || type === 'saving_expired') {
       return <Sparkles size={15} className="text-rose-400 shrink-0 mt-0.5" />;
     }
     return <Info size={15} className="text-blue-400 shrink-0 mt-0.5" />;

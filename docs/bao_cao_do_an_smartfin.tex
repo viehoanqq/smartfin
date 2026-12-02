@@ -1328,9 +1328,13 @@ Frontend \& Bộ nhớ đệm & React + TypeScript; PostgreSQL + Redis & React 1
 \section{Kiểm thử hệ thống}
 
 \subsection{Kết quả rà soát mã nguồn và kiểm thử đơn vị}
-Trong đợt rà soát sau khi hợp nhất mã nguồn mới từ nhánh \texttt{hoang2} (commit \texttt{fae1e5c}), nhóm đã chủ động phát hiện và khắc phục kịp thời bảy vấn đề kỹ thuật liên quan đến đồng bộ migration (\texttt{0001\_init\_schema.py} bổ sung \texttt{categories.type} và \texttt{goal\_contributions.transactions\_id} khớp \texttt{domain.py} và \texttt{smartfin\_test\_seed.sql}), dự phòng bộ tách câu khi thiếu tệp trọng số \texttt{clause\_splitter}, khôi phục phân loại 4 danh mục Thu nhập trong \texttt{CategoryClassifier}, loại bỏ xung đột từ viết tắt \texttt{``m'': ``phút''} với \textit{``5 m''}, bổ sung trường \texttt{type} vào \texttt{CategoryOut}, sửa thiếu import \texttt{Trash2} trong \texttt{Transactions.jsx}, và cập nhật kiểm thử \texttt{FakeDb}/\texttt{saving} trong bộ test.
+Trong quá trình hợp nhất nhánh \texttt{hoang2} (commit \texttt{fae1e5c}) cùng PR~\#8 từ nhánh \texttt{Thao} vào nhánh \texttt{main} (commit \texttt{dfd914f}), nhóm đã thực hiện hai đợt rà soát kỹ thuật chuyên sâu và khắc phục triệt để các lỗi tích hợp phát sinh:
+\begin{itemize}[itemsep=2pt]
+  \item \textbf{Xử lý lỗi do xung đột hợp nhất mã nguồn (\texttt{dfd914f}):} Sửa lỗi cú pháp \texttt{IndentationError} tại \texttt{transaction\_service.py}, khôi phục tham số \texttt{ref\_dt} bị thiếu trong \texttt{BudgetService.sync\_budget\_spent()} (tránh lỗi \texttt{NameError} khi ghi giao dịch chi), khôi phục import \texttt{func} trong \texttt{transaction\_repo.py} (tránh lỗi \texttt{NameError} khi xóa mềm giao dịch), thống nhất một luồng thông báo ngưỡng ngân sách \texttt{80\%/100\%} ở lúc ghi giao dịch và dự báo sớm ở \texttt{AnalyticsService}, đồng bộ sự kiện cập nhật chuông thông báo (\texttt{notifications-changed} và \texttt{smartfin:notifications:refresh}) trên frontend.
+  \item \textbf{Hoàn thiện pipeline AI và lược đồ CSDL:} Bổ sung bộ tách luật dự phòng \texttt{\_split\_with\_rules()} khi chưa có trọng số \texttt{clause\_splitter}, khôi phục phân loại 4 danh mục Thu nhập trong \texttt{CategoryClassifier}, gỡ viết tắt \texttt{``m'': ``phút''} xung đột với \textit{``5 m''}, đồng bộ \texttt{categories.type} và \texttt{goal\_contributions.transactions\_id} giữa \texttt{0001\_init\_schema.py} với \texttt{domain.py}/\texttt{smartfin\_test\_seed.sql}, thêm \texttt{type} vào \texttt{CategoryOut}, và bổ sung import \texttt{Trash2} bị thiếu ở \texttt{Transactions.jsx}.
+\end{itemize}
 
-Sau bản sửa cuối cùng, kết quả kiểm thử tự động thu được trực tiếp trên môi trường kiểm thử của dự án như sau (Bảng~\ref{tab:tests}):
+Sau bản sửa cuối cùng, kết quả kiểm thử thu được trực tiếp trên môi trường kiểm thử của dự án như sau (Bảng~\ref{tab:tests}):
 
 \begin{table}[H]
 \centering
@@ -1340,11 +1344,11 @@ Sau bản sửa cuối cùng, kết quả kiểm thử tự động thu được
 \toprule
 \textbf{Hạng mục kiểm thử} & \textbf{Kết quả đo được} & \textbf{Phạm vi \& Ghi chú minh bạch} \\
 \midrule
-Unit tests NLP \& Chatbot (\texttt{test\_nlp\_rules}, \texttt{test\_nlp\_classifier}, \texttt{test\_training\_data}, \texttt{test\_chat\_service}) & \textbf{41 / 41 PASSED} ($2{,}70$s) & Bao phủ chuẩn hóa, tách vế, số tiền Decimal, thời gian, ví, $k$-NN 4 lớp thu/chi, không rò rỉ dữ liệu train/val/test, chatbot rollover kỳ \& fallback. \\
+Biên dịch tĩnh, kiểm tra phạm vi biến AST \& Alembic & \textbf{Không lỗi cú pháp, \texttt{0001 (head)}} & Toàn bộ thư mục \texttt{backend/app/}, khớp 12 bảng ORM với migration. \\
+Unit tests NLP \& Chatbot (\texttt{test\_nlp\_rules}, \texttt{test\_nlp\_classifier}, \texttt{test\_training\_data}, \texttt{test\_chat\_service}) & \textbf{41 / 41 PASSED} & Bao phủ chuẩn hóa, tách vế, số tiền Decimal, thời gian, ví, $k$-NN 4 lớp thu/chi, không rò rỉ dữ liệu train/val/test, chatbot rollover kỳ \& fallback. \\
+Kiểm thử E2E nghiệp vụ trên SQLite \texttt{:memory:} & \textbf{Đạt toàn bộ ca kiểm thử} & Bao phủ thông báo ngân sách \texttt{budget\_80}/\texttt{100}, xóa mềm/hoàn tác/cập nhật, thông báo tiết kiệm (\texttt{created}/\texttt{contributed}/\texttt{completed}/\texttt{expired}/\texttt{extended}/\texttt{cancelled}), \texttt{AnalyticsService} \& \texttt{financial\_context}. \\
 Kiểm thử tích hợp NLP Router với Bi-Encoder thực tế (\texttt{biencoder\_run1\_e3\_b16}) & \textbf{Đạt thông suốt} & Kiểm chứng \texttt{parse\_text} nhận diện đa giao dịch (\textit{Thưởng} $0{,}751$, \textit{Tiết kiệm} $1{,}0$), trích xuất \texttt{5 m} $\rightarrow 5.000.000$ và \texttt{test\_parse\_calls\_classifier}. \\
-Đồng bộ Migration \& Schema ORM (\texttt{alembic heads}, \texttt{py\_compile}, \texttt{Base.metadata}) & \textbf{\texttt{0001 (head)}, không lỗi cú pháp} & Khớp 12 bảng giữa \texttt{domain.py} và \texttt{0001\_init\_schema.py}. \\
-Frontend Linter (\texttt{oxlint}) & \textbf{0 errors}, 42 warnings ($136$ ms) & Đã loại bỏ hoàn toàn lỗi runtime \texttt{jsx-no-undef} (\texttt{Trash2}) trên 53 tệp nguồn. \\
-Frontend Production Build (\texttt{vite build}) & \textbf{Thành công} ($2{,}48$s, 2.006 modules) & Sinh hoàn chỉnh gói \texttt{dist/} phục vụ triển khai. \\
+Frontend Linter (\texttt{oxlint}) \& Build (\texttt{vite build}) & \textbf{0 errors lint; build thành công} & \texttt{oxlint} báo 0 lỗi (42 cảnh báo không chặn) trên 53 tệp; \texttt{vite build} đóng gói xong \texttt{dist/} (2.006 modules). \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1383,7 +1387,7 @@ Trong tương lai, nhóm định hướng mở rộng SmartFin theo bốn hướ
   \item \textbf{Hoàn thiện và huấn luyện đầy đủ bộ tách câu PhoBERT:} Mở rộng ngữ liệu BIO lên $500$--$1.000$ câu giao dịch phức để huấn luyện và đóng gói sẵn trọng số \texttt{clause\_splitter}, đồng thời mở rộng \texttt{time\_parser} hỗ trợ \textit{tối qua}, \textit{tuần trước}, \textit{thứ Hai vừa rồi}.
   \item \textbf{Triển khai đa ví trên mỗi người dùng và tìm kiếm vector trên \texttt{pgvector}:} Gỡ bỏ ràng buộc đơn ví, bổ sung chuyển khoản giữa các ví và tận dụng chỉ mục IVFFlat/HNSW của \texttt{pgvector} khi kho câu mẫu cá nhân hóa vượt hàng chục nghìn bản ghi.
   \item \textbf{Nâng cấp mô hình dự báo chuỗi thời gian (Prophet / Chronos) và phát hiện ngoại lệ (Isolation Forest):} Khi người dùng tích lũy đủ chuỗi giao dịch dài trên $6$--$12$ tháng, kết hợp song song mô hình thống kê hiện tại với Prophet/Chronos và Isolation Forest như đã nghiên cứu ở Chương 2.
-  \item \textbf{Đa phương thức (OCR hóa đơn & Nhận dạng giọng nói):} Tích hợp trích xuất văn bản từ ảnh chụp hóa đơn siêu thị/chuyển khoản và chuyển giọng nói tiếng Việt thành văn bản (ASR) để tối ưu trải nghiệm ghi chép rảnh tay trên di động.
+  \item \textbf{Đa phương thức (OCR hóa đơn \& Nhận dạng giọng nói):} Tích hợp trích xuất văn bản từ ảnh chụp hóa đơn siêu thị/chuyển khoản và chuyển giọng nói tiếng Việt thành văn bản (ASR) để tối ưu trải nghiệm ghi chép rảnh tay trên di động.
 \end{enumerate}
 
 % ==============================================================================

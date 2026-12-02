@@ -49,7 +49,7 @@ const formatTxnDateTime = (txn) => {
   };
 };
 
-const TransactionTable = ({ transactions, currency, pagination, onPageChange, onView }) => {
+const TransactionTable = ({ transactions, currency, pagination, highlightedTxnId, onPageChange, onView }) => {
   return (
     <div className="bg-[#181B26] border border-[#2E3448] rounded-2xl shadow-lg overflow-hidden mb-6">
       <div className="overflow-x-auto">
@@ -77,8 +77,16 @@ const TransactionTable = ({ transactions, currency, pagination, onPageChange, on
                 const cfg = TYPE_CONFIG[txn.type] || TYPE_CONFIG.expense;
                 const { dateStr, timeStr } = formatTxnDateTime(txn);
 
+                const isHighlighted = highlightedTxnId && Number(txn.id) === Number(highlightedTxnId);
                 return (
-                  <tr key={txn.id} className="hover:bg-[#202432] transition-colors">
+                  <tr
+                    key={txn.id}
+                    className={`transition-colors ${
+                      isHighlighted
+                        ? 'bg-blue-500/15 ring-1 ring-inset ring-blue-500/60'
+                        : 'hover:bg-[#202432]'
+                    }`}
+                  >
                     <td className="py-4 px-6 text-gray-100 whitespace-nowrap font-medium">
                       {dateStr}{' '}
                       {timeStr && (

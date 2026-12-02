@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { 
   Plus, Download, Trash2, 
   RotateCcw, AlertTriangle, Loader2, X, Wallet, Tag, Clock, FileText, Sparkles, Receipt, Activity
@@ -12,6 +13,7 @@ import TransactionTable from '../../components/customer/transactions/Transaction
 import axios from 'axios';
 
 const Transactions = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [user, setUser] = useState(null);
   const [categories, setCategories] = useState({});
   const [isLoading, setIsLoading] = useState(true);
@@ -20,21 +22,23 @@ const Transactions = () => {
   const [pagination, setPagination] = useState({ page: 1, size: 10, total: 0, total_pages: 1 });
   
   const [filters, setFilters] = useState({
-    from: '',
-    to: '',
-    category_id: '',
-    q: ''
+    from: searchParams.get('from') || '',
+    to: searchParams.get('to') || '',
+    category_id: searchParams.get('category') || '',
+    q: searchParams.get('q') || ''
   });
   const [activeRange, setActiveRange] = useState('');
 
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [editingTxn, setEditingTxn] = useState(null);
   const [viewingTxn, setViewingTxn] = useState(null);
+  const [highlightedTxnId, setHighlightedTxnId] = useState(null);
   const [deletingTxn, setDeletingTxn] = useState(null);
 
   const [deletedTxnId, setDeletedTxnId] = useState(null);
   const [undoTimeout, setUndoTimeout] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
+  const lastFilterKeyRef = useRef(null);
 
   useEffect(() => {
     const initData = async () => {
@@ -57,16 +61,43 @@ const Transactions = () => {
         } catch (err) {
           console.error("Không tải được danh mục thật:", err);
         }
-
-        await fetchTransactions(1, filters);
       } catch (error) {
         console.error("Lỗi khởi tạo trang giao dịch:", error);
-      } finally {
-        setIsLoading(false);
       }
     };
     initData();
   }, []);
+
+  useEffect(() => {
+    const txnIdParam = searchParams.get('txn_id');
+    const urlFrom = searchParams.get('from') || '';
+    const urlTo = searchParams.get('to') || '';
+    const urlCat = searchParams.get('category') || '';
+    const urlQ = searchParams.get('q') || '';
+    const filterKey = JSON.stringify([urlFrom, urlTo, urlCat, urlQ]);
+
+    if (lastFilterKeyRef.current !== filterKey) {
+      lastFilterKeyRef.current = filterKey;
+      const nextFilters = { from: urlFrom, to: urlTo, category_id: urlCat, q: urlQ };
+      setFilters(nextFilters);
+      fetchTransactions(1, nextFilters);
+    }
+
+    if (txnIdParam) {
+      const targetId = Number(txnIdParam);
+      if (!Number.isNaN(targetId) && targetId > 0) {
+        setHighlightedTxnId(targetId);
+        transactionAPI
+          .getById(targetId)
+          .then((detail) => {
+            if (detail) setViewingTxn(detail);
+          })
+          .catch((err) => {
+            console.error('Không tải được chi tiết giao dịch:', err);
+          });
+      }
+    }
+  }, [searchParams]);
 
   const fetchTransactions = async (page = 1, customFilters = filters) => {
     try {
@@ -239,6 +270,7 @@ const Transactions = () => {
         categories={categories}
         userCurrency={user?.currency}
         pagination={pagination}
+        highlightedTxnId={highlightedTxnId}
         onPageChange={(newPage) => fetchTransactions(newPage, filters)}
         onView={(txn) => setViewingTxn(txn)}
         onEdit={(txn) => { setEditingTxn(txn); setIsFormModalOpen(true); }}
@@ -259,7 +291,14 @@ const Transactions = () => {
         txn={viewingTxn}
         categories={categories}
         currency={user?.currency}
-        onClose={() => setViewingTxn(null)}
+        onClose={() => {
+          setViewingTxn(null);
+          if (searchParams.get('txn_id')) {
+            const next = new URLSearchParams(searchParams);
+            next.delete('txn_id');
+            setSearchParams(next, { replace: true });
+          }
+        }}
         onEdit={(txn) => {
           setViewingTxn(null);
           setEditingTxn(txn);

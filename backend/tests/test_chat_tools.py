@@ -2,15 +2,19 @@ import json
 from datetime import datetime, timedelta, timezone
 from unittest.mock import Mock, patch
 
+from fastapi import HTTPException
+import pytest
 from sqlalchemy import JSON, Integer, MetaData, create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
-from app.ai.chat.service import MAX_TOOL_ROUNDS, generate_answer
-from app.ai.chat.tools import GEMINI_TOOLS, TOOL_HANDLERS, execute_tool
+from app.ai.chat.service import MAX_TOOL_ROUNDS, build_starter_suggestions, generate_answer
+from app.ai.chat.tools import GEMINI_TOOLS, TOOL_HANDLERS, execute_tool, extract_reply_metadata
 from app.models.domain import (
     Budget,
     Category,
+    ChatMessage,
+    ChatSession,
     GoalContribution,
     Notification,
     SavingGoal,
@@ -18,7 +22,10 @@ from app.models.domain import (
     User,
     Wallet,
 )
+from app.schemas.chat import ChatRequest
 from app.services.analytics_service import AnalyticsService, VN_TZ
+from app.services.chat_service import ChatService
+from app.services.transaction_service import TransactionService
 
 
 def _make_full_memory_db() -> Session:
@@ -28,11 +35,13 @@ def _make_full_memory_db() -> Session:
         connect_args={"check_same_thread": False},
     )
     metadata = MetaData()
-    for model in (User, Wallet, Category, Budget, Transaction, SavingGoal, GoalContribution, Notification):
+    for model in (User, Wallet, Category, Budget, Transaction, SavingGoal, GoalContribution, Notification, ChatSession, ChatMessage):
         table = model.__table__.to_metadata(metadata)
         table.c.id.type = Integer()
         if model is Category:
             table.c.keywords.type = JSON()
+        if model is ChatMessage:
+            table.c.slots_json.type = JSON()
     metadata.create_all(engine)
     db = Session(engine, autoflush=False)
 
@@ -302,5 +311,75 @@ def test_generate_answer_function_calling_loop_preserves_signature_and_falls_bac
         assert ans2 == "Tổng hợp sau tối đa vòng."
         assert "tools" in post2.call_args_list[0].kwargs["json"]
         assert "tools" not in post2.call_args_list[-1].kwargs["json"]
+
+        # Starter suggestions, metadata deep-links, meta_out, and transaction detail isolation
+        starters = build_starter_suggestions(db, user_id=1)
+        assert 3 <= len(starters) <= 5
+        assert any("cảnh báo" in s.lower() for s in starters)
+        assert any("du lịch" in s.lower() or "mua laptop" in s.lower() for s in starters)
+
+        cashflow = execute_tool(db, 1, "get_cashflow_summary", {})
+        assert cashflow["top_transactions"]
+        meta = extract_reply_metadata([("get_cashflow_summary", {}, cashflow)], "tháng này tiêu hết nhiu")
+        assert any(lk["kind"] == "transaction" and lk["href"].startswith("/transactions?txn_id=") for lk in meta["links"])
+        assert all("Thu nhập" not in lk["label"] for lk in meta["links"])
+        assert meta["suggestions"] == []
+
+        meta_out = {}
+        with patch("app.ai.chat.service.settings.GEMINI_API_KEY", "test-key"), \
+             patch("app.ai.chat.service.settings.GEMINI_MODEL", "gemini-3.5-flash-lite"), \
+             patch("app.ai.chat.service.settings.GEMINI_FALLBACK_MODEL", ""), \
+             patch("app.ai.chat.service.httpx.post", side_effect=[r1_fallback, r2_fallback_ok]):
+            generate_answer("Ví và laptop?", {}, [], db=db, user_id=1, meta_out=meta_out)
+        assert any(lk["href"].startswith("/savings/") for lk in meta_out["links"])
+        assert any(lk["href"] == "/wallets" for lk in meta_out["links"])
+
+        own_txn = TransactionService.get_transaction_detail(db, 1, 5)
+        assert own_txn.amount == 1_500_000
+    finally:
+        db.close()
+
+
+def test_chat_service_and_repo_layers_end_to_end():
+    db = _make_full_memory_db()
+    try:
+        assert ChatService.get_suggestions(db, 1)["suggestions"]
+
+        with pytest.raises(HTTPException) as blank_exc:
+            ChatService.send_message(db, 1, ChatRequest(message="   "))
+        assert blank_exc.value.status_code == 422
+
+        def _fake_answer(question, facts, previous, *, db=None, user_id=None, meta_out=None):
+            if meta_out is not None:
+                meta_out.update({
+                    "links": [{"kind": "transaction", "label": "Ăn uống · 1.500.000 đ", "href": "/transactions?txn_id=5", "meta": "Tiệc"}],
+                    "suggestions": ["Kiểm tra ngân sách hiện tại"],
+                })
+            return f"Tổng chi: {facts['period_totals'].get('expense', 0)}"
+
+        sent = ChatService.send_message(db, 1, ChatRequest(message="Tháng này chi bao nhiêu?"), answer_fn=_fake_answer)
+        sid = sent["session_id"]
+        assert sent["message"]["links"][0]["href"] == "/transactions?txn_id=5"
+        assert sent["message"]["suggestions"] == ["Kiểm tra ngân sách hiện tại"]
+
+        sessions = ChatService.list_sessions(db, 1)
+        assert [s["id"] for s in sessions] == [sid]
+        assert ChatService.list_sessions(db, 2) == []
+
+        msgs = ChatService.list_messages(db, 1, sid)
+        assert len(msgs) == 2
+        assert msgs[1]["links"][0]["href"] == "/transactions?txn_id=5"
+        assert msgs[1]["suggestions"] == ["Kiểm tra ngân sách hiện tại"]
+
+        with pytest.raises(HTTPException) as forbidden_exc:
+            ChatService.list_messages(db, 2, sid)
+        assert forbidden_exc.value.status_code == 404
+
+        with pytest.raises(HTTPException) as send_forbidden:
+            ChatService.send_message(db, 2, ChatRequest(message="Xem trộm", session_id=sid), answer_fn=_fake_answer)
+        assert send_forbidden.value.status_code == 404
+
+        ChatService.delete_session(db, 1, sid)
+        assert ChatService.list_sessions(db, 1) == []
     finally:
         db.close()

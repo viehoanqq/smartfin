@@ -173,3 +173,12 @@ def export_transactions(
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=smartfin_transactions.csv"},
     )
+
+
+@router.get("/{txn_id}", response_model=TransactionResponse)
+def get_transaction_detail(
+    txn_id: int,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return TransactionService.get_transaction_detail(db=db, user_id=current_user.id, txn_id=txn_id)

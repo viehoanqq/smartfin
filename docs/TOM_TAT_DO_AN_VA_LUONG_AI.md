@@ -233,21 +233,29 @@ flowchart LR
 
 ---
 
-## 6. Kết quả rà soát mã nguồn sau hợp nhất (`fae1e5c`) & Sửa lỗi đã áp dụng
+## 6. Kết quả rà soát mã nguồn sau các đợt hợp nhất (`fae1e5c` & `dfd914f`)
 
-Sau khi hợp nhất nhánh `hoang2` (commit `fae1e5c`), quá trình kiểm tra đã phát hiện và khắc phục **7 vấn đề kỹ thuật**:
+Qua hai đợt rà soát sau hợp nhất nhánh `hoang2` (`fae1e5c`) và PR #8 `Thao` vào `main` (`dfd914f`), quá trình kiểm tra đã phát hiện và khắc phục **11 vấn đề kỹ thuật**:
 
-1. **`backend/app/ai/nlp_parser/splitter.py`:** Sửa lỗi văng `FileNotFoundError` cho mọi câu nhiều giao dịch khi chưa có trọng số `backend/models/clause_splitter/config.json` bằng cách bổ sung bộ tách luật dự phòng `_split_with_rules()` (giữ nguyên dấu phẩy thập phân `1,2 triệu`, tách dấu `,`/`;`/`\n` và liên từ).
-2. **`backend/app/ai/classifier/service.py`:** Khôi phục nhận diện 4 danh mục Thu nhập (`Lương`, `Thưởng`, `Thu nợ`, `Thu nhập khác`/`Hoàn tiền`) khi người dùng hoặc bài kiểm thử bật nhiều danh mục thu thay vì bỏ qua mô hình Bi-Encoder; đồng thời giữ nguyên cơ chế gộp `"Thu nhập"` hoặc `"Tiết kiệm"` khi chỉ có 1 danh mục hợp lệ, và khôi phục `ALLOWED_TYPES_BY_TXN[None]` loại trừ `Tiết kiệm`.
-3. **`ml/data/abbreviations.json`:** Gỡ bỏ ánh xạ đơn ký tự `"m": "phút"`, `"h": "giờ"`, `"s": "giây"` gây lỗi chuỗi `"5 m"` (5 triệu) bị chuyển thành `"5 phút"`.
-4. **`backend/alembic/versions/0001_init_schema.py` & `backend/app/db/default_categories.py`:** Đồng bộ cột `categories.type` và khóa ngoại `goal_contributions.transactions_id` khớp hoàn toàn với `backend/app/models/domain.py` và `smartfin_test_seed.sql`, sửa thứ tự tạo/xóa bảng để `alembic upgrade head` và `alembic check` chạy nhất quán.
-5. **`backend/app/schemas/category.py`:** Bổ sung trường `type: str = "expense"` vào `CategoryOut` giúp Frontend (`Budgets.jsx`, `TransactionForm.jsx`) phân biệt chính xác loại danh mục từ `GET /api/v1/categories`.
-6. **`frontend/src/pages/customer/Transactions.jsx`:** Bổ sung import biểu tượng `Trash2` từ `lucide-react` bị thiếu (tránh lỗi runtime `ReferenceError: Trash2 is not defined` khi mở hộp thoại xác nhận xóa giao dịch).
-7. **`backend/tests/test_nlp_api.py` & `backend/tests/test_balance_rules.py`:** Cập nhật giả lập `SavingGoal` trong `FakeDb` và đồng bộ ca kiểm thử giao dịch `saving` thiếu `goal_id` (trả `400`).
+### Đợt 1 (sau hợp nhất `fae1e5c`)
+1. **`backend/app/ai/nlp_parser/splitter.py`:** Bổ sung bộ tách luật dự phòng `_split_with_rules()` khi chưa có trọng số `backend/models/clause_splitter/config.json`, tránh lỗi `FileNotFoundError` cho mọi câu nhiều giao dịch.
+2. **`backend/app/ai/classifier/service.py`:** Khôi phục phân loại 4 danh mục Thu nhập (`Lương`, `Thưởng`, `Thu nợ`, `Thu nhập khác`/`Hoàn tiền`) khi bật nhiều danh mục thu, giữ fallback 1 danh mục khi chỉ bật `"Thu nhập"`/`"Tiết kiệm"`, và loại trừ `Tiết kiệm` khỏi `ALLOWED_TYPES_BY_TXN[None]`.
+3. **`ml/data/abbreviations.json`:** Gỡ bỏ ánh xạ `"m": "phút"`, `"h": "giờ"`, `"s": "giây"` để không phá hỏng số tiền `"5 m"` (5 triệu).
+4. **`backend/alembic/versions/0001_init_schema.py` & `backend/app/db/default_categories.py`:** Đồng bộ cột `categories.type` và khóa ngoại `goal_contributions.transactions_id` khớp với `backend/app/models/domain.py` và `docs/smartfin_test_seed.sql`.
+5. **`backend/app/schemas/category.py`:** Bổ sung `type: str = "expense"` vào `CategoryOut`.
+6. **`frontend/src/pages/customer/Transactions.jsx`:** Thêm import `Trash2` từ `lucide-react` bị thiếu (tránh crash khi mở hộp thoại xóa giao dịch).
+7. **`backend/tests/test_nlp_api.py` & `backend/tests/test_balance_rules.py`:** Bổ sung `SavingGoal` cho `FakeDb` và cập nhật test giao dịch `saving` thiếu `goal_id` (`400`).
 
-### Trạng thái kiểm chứng sau sửa lỗi
+### Đợt 2 (sau hợp nhất PR #8 `Thao` + `hoang2` tại commit `dfd914f`)
+8. **`backend/app/services/transaction_service.py`:** Sửa lỗi **hỏng cú pháp (`IndentationError`)** do xung đột merge tại `_attach_and_sync_budget` / `_require_budget_for_expense`; xóa import lặp; hợp nhất đồng bộ ngân sách một lần duy nhất (`BudgetService.sync_budget_spent(..., user_id=user_id)` -> `NotificationService.notify_budget_threshold` phát `budget_80`/`budget_100`) để tránh ghi trùng lặp cảnh báo và tương thích bộ test ngân sách `test_transaction.py`; chuẩn hóa `_lock_saving_resources` dùng `_extract_goal_id`.
+9. **`backend/app/services/budget_service.py`:** Khôi phục tham số tùy chọn `ref_dt: Optional[datetime] = None` trong `BudgetService.sync_budget_spent()`, sửa lỗi runtime **`NameError: name 'ref_dt' is not defined`** ở mọi thao tác tạo/sửa/xóa/khôi phục giao dịch chi.
+10. **`backend/app/repositories/transaction_repo.py`:** Khôi phục `from sqlalchemy.sql import func`, sửa lỗi runtime **`NameError: name 'func' is not defined`** khi xóa mềm giao dịch (`soft_delete_transaction_atomic`).
+11. **`frontend/src/components/common/NotificationBell.jsx` & `frontend/src/services/nlpAPI.js`:** Cho phép `NotificationBell` lắng nghe cả hai sự kiện `'smartfin:notifications:refresh'` và `'notifications-changed'`, bổ sung icon cho `budget_80`, `budget_100`, `saving_expired`, và phát sự kiện `'notifications-changed'` khi lưu cả giao dịch `expense` lẫn `saving` qua NLP.
+
+### Trạng thái kiểm chứng sau sửa lỗi cuối cùng
+- **Biên dịch & kiểm tra định danh tĩnh (`compileall`, AST `symtable`, `alembic heads`):** Không lỗi cú pháp, không còn biến chưa khai báo trong `backend/app/`, giữ đúng 1 đầu migration `0001 (head)`.
 - **Unit tests AI/NLP & Chat (`pytest tests/test_nlp_rules.py tests/test_nlp_classifier.py tests/test_training_data.py tests/test_chat_service.py`):** **41/41 PASSED**.
-- **NLP Pipeline với Bi-Encoder `biencoder_run1_e3_b16` & `test_parse_calls_classifier_for_income_expense_and_short_notes`:** Đã kiểm chứng chạy thông suốt phân tách đa giao dịch, trích số tiền `5 m -> 5,000,000`, phân loại chi tiêu/thu nhập 4 lớp/tiết kiệm.
-- **Đánh giá mô hình (`ml/data/runs/run1`, `test=454`):** Bi-Encoder fine-tuned `run1_e3_b16` đạt Test Accuracy `0.947`, Macro-F1 `0.932`; TF-IDF + SVM đạt Test Accuracy `0.881`, Macro-F1 `0.879`.
-- **Frontend (`oxlint` & `vite build`):** **0 lỗi lint**, build production thành công (`dist/` sinh xong sau `2.48s`).
-- *Lưu ý môi trường sandbox:* Các ca `TestClient(app)` dùng `anyio` socketpair và kết nối tới PostgreSQL cục bộ (`127.0.0.1:5434`) bị hạn chế bởi môi trường sandbox nên cần chạy bổ sung `pytest` đầy đủ và `alembic upgrade head` / `alembic check` trên máy local hoặc CI sau khi khởi động DB.
+- **Kiểm chứng nghiệp vụ trên SQLite `:memory:`:** Thông suốt các luồng ngưỡng cảnh báo ngân sách (`budget_80`, `budget_100`, xóa mềm, hoàn tác, cập nhật chuyển danh mục, cô lập user), mục tiêu tiết kiệm (`saving_created`, `saving_contributed`, `saving_completed`, `saving_expired`, `saving_extended`, `saving_cancelled`), `AnalyticsService.get_smart_analysis` và `financial_context` Chatbot.
+- **Đánh giá mô hình (`ml/data/runs/run1`, `test=454`):** Bi-Encoder fine-tuned `run1_e3_b16` đạt Test Accuracy `0.947`, Macro-F1 `0.932` (`117.7 ms/câu`); TF-IDF + SVM đạt Test Accuracy `0.881`, Macro-F1 `0.879`.
+- **Frontend (`oxlint` & `vite build`):** **0 lỗi lint** (`42` cảnh báo không chặn), build production `dist/` thành công.
+- *Lưu ý môi trường sandbox:* Các ca `TestClient(app)` dùng `anyio` socketpair và kết nối PostgreSQL (`127.0.0.1:5434`) bị hạn chế bởi môi trường sandbox nên cần chạy bổ sung `pytest -v` đầy đủ (kèm `test_saving_notifications.py`, `test_transaction.py`, `test_auth.py`, `test_nlp_api.py`, `test_balance_rules.py`) và `alembic upgrade head` / `alembic check` trên máy local có PostgreSQL hoặc CI.

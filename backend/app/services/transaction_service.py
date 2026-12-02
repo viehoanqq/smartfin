@@ -150,6 +150,13 @@ class TransactionService:
         return transaction_repo.get_user_transactions(db, user_id, skip, limit)
 
     @staticmethod
+    def get_transaction_detail(db: Session, user_id: int, txn_id: int):
+        txn = transaction_repo.get_transaction_by_id(db, txn_id, user_id)
+        if not txn:
+            raise HTTPException(status_code=404, detail="Không tìm thấy giao dịch")
+        return txn
+
+    @staticmethod
     def create_transaction(db: Session, user_id: int, data: TransactionCreate):
         if data.amount <= 0:
             raise HTTPException(status_code=400, detail="Số tiền giao dịch phải lớn hơn 0")

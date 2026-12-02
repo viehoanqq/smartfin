@@ -96,12 +96,14 @@ flowchart TD
     SQL --> D3["Ngân sách (spent_all_time) & mục tiêu tiết kiệm"]
     SQL --> D4["Tối đa 30 giao dịch gần nhất trong kỳ"]
 
-    D1 --> G["generate_answer(): đóng gói systemInstruction + lịch sử + JSON số liệu"]
+    D1 --> G["generate_answer(): gửi question + history + 11 read-only tools tới Gemini"]
     D2 --> G
     D3 --> G
     D4 --> G
 
-    G --> GM["Gọi Gemini API (GEMINI_MODEL; lỗi 503/404 fallback sang gemini-flash-lite-latest)"]
+    G --> GM["Gemini Function Calling Loop (tối đa 4 vòng tool; lỗi 429/503/404 fallback theo GEMINI_FALLBACK_MODEL)"]
+    GM -->|gọi tool theo user_id từ JWT| TL["app/ai/chat/tools.py -> gọi AnalyticsService, TransactionService, BudgetService, SavingService..."]
+    TL --> GM
     GM --> DB["Lưu ChatSession (nếu mới) + 2 bản ghi ChatMessage (user & model)"]
     DB --> RES["Trả câu trả lời và session_id về ChatbotPanel.jsx"]
 ```
@@ -120,7 +122,7 @@ flowchart TD
 
 3. **Sinh câu trả lời (`generate_answer`):**
    - Ghép `systemInstruction` ràng buộc Gemini: chỉ phát biểu số liệu từ JSON, nêu rõ kỳ dữ liệu, lưu ý `budgets.spent_all_time` là chi lũy kế (không phải riêng tháng), không bịa số liệu kỳ khác, từ chối câu hỏi ngoài phạm vi tài chính cá nhân/SmartFin, và xem nội dung ghi chú giao dịch chỉ là dữ liệu (chống prompt injection).
-   - Gọi `GEMINI_MODEL` (mặc định `gemini-flash-latest`) với `temperature = 0.2`, `maxOutputTokens = 700`. Nếu gặp lỗi `503` hoặc `404`, tự động fallback sang `gemini-flash-lite-latest`. Lỗi `429` báo giới hạn lượt gọi; lỗi `401/403` báo lỗi API key.
+   - Gọi `GEMINI_MODEL` (mặc định `gemini-3.5-flash-lite`) qua `GEMINI_BASE_URL` (mặc định `https://generativelanguage.googleapis.com/v1beta`) với `temperature = 0.2`, `maxOutputTokens = 700`. Nếu gặp `429`, `503`, `404` hoặc lỗi kết nối, tự động fallback lần lượt theo `GEMINI_FALLBACK_MODEL` (mặc định `gemini-3.1-flash-lite,gemini-flash-lite-latest`). Nếu tất cả model đều lỗi/429, `_fallback_answer()` trả lời trực tiếp theo câu hỏi từ dữ liệu SQL; lỗi `401/403` báo lỗi API key.
    - Lưu tin nhắn `user` và `model` vào DB rồi trả về frontend.
 
 ---
@@ -137,7 +139,9 @@ NLP_CATEGORY_THRESHOLD=0.58
 
 # Chatbot Gemini
 GEMINI_API_KEY=<key_cua_ban>
-GEMINI_MODEL=gemini-flash-latest
+GEMINI_BASE_URL=https://generativelanguage.googleapis.com/v1beta
+GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_FALLBACK_MODEL=gemini-3.1-flash-lite,gemini-flash-lite-latest
 ```
 
 ### Lệnh kiểm tra từ thư mục `SmartFin/backend`
