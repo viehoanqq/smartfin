@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { 
-  Search, User, HelpCircle, LogOut, ChevronDown,
-  Home, BarChart2, Wallet, ArrowLeftRight, PiggyBank, Activity, Receipt, Layers
+  User, HelpCircle, LogOut, ChevronDown,
+  Home, BarChart2, Wallet, PiggyBank, Activity, Layers
 } from 'lucide-react';
 import { NAV_ITEMS } from '../../mock/dashboardData';
 import defaultAvatar from '../../assets/imgs/avt-default.png';
 import ConfirmModal from '../common/ConfirmModal';
 import NotificationBell from '../common/NotificationBell';
+import TransactionSearchBar from './TransactionSearchBar';
 
 const iconMap = {
   home: Home,
@@ -67,14 +68,7 @@ const Header = ({ user }) => {
         </nav>
 
         <div className="flex items-center gap-5">
-          <div className="relative hidden md:block w-60">
-            <input 
-              type="text" 
-              placeholder="Tìm kiếm giao dịch..." 
-              className="w-full bg-[#181920] border border-[#2d3142] rounded-full py-2.5 pl-10 pr-4 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 transition-colors"
-            />
-            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
-          </div>
+          <TransactionSearchBar />
 
           <NotificationBell key={user?.id} />
 

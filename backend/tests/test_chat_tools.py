@@ -336,6 +336,14 @@ def test_generate_answer_function_calling_loop_preserves_signature_and_falls_bac
 
         own_txn = TransactionService.get_transaction_detail(db, 1, 5)
         assert own_txn.amount == 1_500_000
+
+        # Realtime search query matches note, category name, and numeric amount strictly scoped to user
+        by_note = TransactionService.get_transactions_filtered(db, 1, q="Cà phê")
+        assert by_note["total"] == 2
+        by_cat = TransactionService.get_transactions_filtered(db, 1, q="Ăn uống")
+        assert by_cat["total"] == 4
+        by_amount = TransactionService.get_transactions_filtered(db, 1, q="1500000")
+        assert by_amount["total"] == 1 and by_amount["items"][0].id == 5
     finally:
         db.close()
 

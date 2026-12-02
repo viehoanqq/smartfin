@@ -1,11 +1,12 @@
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Dict, List, Optional
 
+from sqlalchemy import String, cast, or_, select
 from sqlalchemy.orm import Session
 from sqlalchemy.sql import func
 
 from app.core.rules import balance_delta
-from app.models.domain import NLPFeedback, Transaction, Wallet
+from app.models.domain import Category, NLPFeedback, Transaction, Wallet
 from app.schemas.transaction import TransactionCreate
 
 VN_TZ = timezone(timedelta(hours=7))
@@ -153,7 +154,18 @@ def get_filtered_transactions(
     if txn_type:
         query = query.filter(Transaction.type == txn_type)
     if search_q:
-        query = query.filter(Transaction.note.ilike(f"%{search_q}%"))
+        kw = search_q.strip()
+        if kw:
+            cat_subq = select(Category.id).where(Category.name.ilike(f"%{kw}%"))
+            conds = [
+                Transaction.note.ilike(f"%{kw}%"),
+                Transaction.raw_text.ilike(f"%{kw}%"),
+                Transaction.category_id.in_(cat_subq),
+            ]
+            digits = kw.replace(".", "").replace(",", "")
+            if digits.isdigit():
+                conds.append(cast(Transaction.amount, String).ilike(f"%{digits}%"))
+            query = query.filter(or_(*conds))
 
     total = query.count()
 
