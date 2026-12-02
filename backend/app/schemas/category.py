@@ -54,6 +54,7 @@ class CategoryOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
     name: str
+    type: str = "expense"
     keywords: list[str] = Field(default_factory=list)
     is_hidden: bool
 

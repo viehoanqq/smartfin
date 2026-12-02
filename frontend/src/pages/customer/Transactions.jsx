@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Plus, Download, 
+  Plus, Download, Trash2, 
   RotateCcw, AlertTriangle, Loader2, X, Wallet, Tag, Clock, FileText, Sparkles, Receipt, Activity
 } from 'lucide-react';
 import { userAPI } from '../../services/userAPI';

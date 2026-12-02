@@ -10,6 +10,17 @@ DEFAULT_CATEGORIES = [
 ]
 
 
+INCOME_CATEGORY_NAMES = {"Lương", "Thưởng", "Thu nợ", "Hoàn tiền", "Thu nhập", "Thu nhập khác"}
+
+
+def _category_type(cat_name: str) -> str:
+    if cat_name in INCOME_CATEGORY_NAMES:
+        return "income"
+    if cat_name == "Tiết kiệm":
+        return "saving"
+    return "expense"
+
+
 def seed(db: Session):
     for cat_name in DEFAULT_CATEGORIES:
         # Chỉ kiểm tra tồn tại theo tên để tránh lỗi thuộc tính
@@ -18,6 +29,7 @@ def seed(db: Session):
         if not exists:
             cat = Category(
                 name=cat_name,
+                type=_category_type(cat_name),
                 is_hidden=False,
                 keywords=[]
             )
