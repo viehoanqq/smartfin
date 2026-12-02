@@ -1,12 +1,34 @@
-from datetime import date, datetime
+from datetime import date, datetime, time, timedelta, timezone
 from typing import Optional
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-# Đổi đường dẫn import cho khớp file chứa các class Budget, Transaction của bạn
-# Ví dụ: from app.models.models import Budget, Transaction
 from app.models import Budget, Transaction
 from app.services.notification_service import NotificationService
+
+VN_TZ = timezone(timedelta(hours=7))
+
+
+def _now_vn() -> datetime:
+    return datetime.now(VN_TZ)
+
+
+def _current_month_range_vn(ref_dt: Optional[datetime] = None) -> tuple[datetime, datetime]:
+    base = (
+        ref_dt.astimezone(VN_TZ)
+        if (isinstance(ref_dt, datetime) and ref_dt.tzinfo)
+        else (ref_dt.replace(tzinfo=VN_TZ) if isinstance(ref_dt, datetime) else _now_vn())
+    )
+    start_d = date(base.year, base.month, 1)
+    if base.month == 12:
+        next_month_first = date(base.year + 1, 1, 1)
+    else:
+        next_month_first = date(base.year, base.month + 1, 1)
+    end_d = next_month_first - timedelta(days=1)
+
+    start_dt = datetime.combine(start_d, time(0, 0, 0, 0), tzinfo=VN_TZ)
+    end_dt = datetime.combine(end_d, time(23, 59, 59, 999999), tzinfo=VN_TZ)
+    return start_dt, end_dt
 
 
 class BudgetService:
@@ -17,7 +39,6 @@ class BudgetService:
         category_id: Optional[int],
         txn_date: Optional[date | datetime] = None,
     ) -> Optional[Budget]:
-        """Tìm ngân sách của user theo category_id (mỗi user - 1 ngân sách / danh mục)."""
         if not category_id:
             return None
 
@@ -45,12 +66,16 @@ class BudgetService:
         if not budget:
             return
 
+        start_dt, end_dt = _current_month_range_vn(ref_dt)
+
         total_spent = (
             db.query(func.coalesce(func.sum(Transaction.amount), 0))
             .filter(
                 Transaction.budget_id == budget_id,
                 Transaction.type == "expense",
                 Transaction.delete_at.is_(None),
+                Transaction.txn_date >= start_dt,
+                Transaction.txn_date <= end_dt,
             )
             .scalar()
         )
@@ -61,13 +86,22 @@ class BudgetService:
 
     @staticmethod
     def get_budgets_with_progress(db: Session, user_id: int):
-        """Lấy danh sách ngân sách kèm tiến độ chi tiêu."""
         budgets = (
             db.query(Budget)
             .filter(Budget.user_id == user_id)
             .order_by(Budget.id.desc())
             .all()
         )
+
+        changed = False
+        for b in budgets:
+            old_spent = int(b.current_amount or 0)
+            BudgetService.sync_budget_spent(db, b.id)
+            if int(b.current_amount or 0) != old_spent:
+                changed = True
+
+        if changed:
+            db.commit()
 
         result = []
         for b in budgets:

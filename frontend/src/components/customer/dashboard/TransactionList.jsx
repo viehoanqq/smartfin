@@ -183,7 +183,7 @@ const TransactionList = () => {
   const formatSourceLabel = (source) => {
     const s = String(source || '').toLowerCase();
     if (!s || s === 'manual') return 'Thủ công';
-    if (s === 'ai' || s === 'nlp') return 'AI';
+    if (s === 'ai' || s === 'nlp') return 'NLP';
     if (s === 'system') return 'Hệ thống';
     return source;
   };

@@ -16,7 +16,10 @@ from app.api.v1.routers import (
     wallet_api, 
     saving_api, 
     admin_api,
-    budget, nlp_api, chat_api
+    budget, 
+    nlp_api, 
+    chat_api,
+    analytics_api
 )
 
 @asynccontextmanager
@@ -47,6 +50,7 @@ app.include_router(admin_api.router, prefix="/api/v1")
 app.include_router(budget.router, prefix="/api/v1")
 app.include_router(nlp_api.router, prefix="/api/v1")
 app.include_router(chat_api.router, prefix="/api/v1")
+app.include_router(analytics_api.router, prefix="/api/v1")
 
 
 

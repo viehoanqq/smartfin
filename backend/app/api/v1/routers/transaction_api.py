@@ -1,5 +1,4 @@
 from datetime import date
-import typing
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status, Query, UploadFile, File
 from fastapi.responses import StreamingResponse
@@ -74,7 +73,7 @@ def admin_delete_transaction(
 def create_transaction(
     txn_in: TransactionCreate,
     current_user=Depends(get_current_user),
-    db=Depends(get_db),
+    db: Session = Depends(get_db),
 ):
     return TransactionService.create_transaction(db=db, user_id=current_user.id, data=txn_in)
 
@@ -84,7 +83,7 @@ def update_transaction(
     txn_id: int,
     txn_in: TransactionUpdate,
     current_user=Depends(get_current_user),
-    db=Depends(get_db),
+    db: Session = Depends(get_db),
 ):
     return TransactionService.update_transaction(db=db, user_id=current_user.id, txn_id=txn_id, data=txn_in)
 
@@ -93,7 +92,7 @@ def update_transaction(
 def delete_transaction(
     txn_id: int,
     current_user=Depends(get_current_user),
-    db=Depends(get_db),
+    db: Session = Depends(get_db),
 ):
     return TransactionService.soft_delete_transaction(db=db, user_id=current_user.id, txn_id=txn_id)
 
@@ -102,7 +101,7 @@ def delete_transaction(
 def restore_transaction(
     txn_id: int,
     current_user=Depends(get_current_user),
-    db=Depends(get_db),
+    db: Session = Depends(get_db),
 ):
     return TransactionService.restore_transaction(db=db, user_id=current_user.id, txn_id=txn_id)
 
@@ -119,7 +118,7 @@ def get_transactions(
     page: int = Query(1, ge=1, description="Số trang hiện tại"),
     size: int = Query(20, ge=1, le=100, description="Số bản ghi mỗi trang"),
     current_user=Depends(get_current_user),
-    db=Depends(get_db),
+    db: Session = Depends(get_db),
 ):
     """Lấy danh sách giao dịch có lọc và phân trang"""
     return TransactionService.get_transactions_filtered(
@@ -141,7 +140,7 @@ def get_transactions(
 def create_bulk_transactions(
     bulk_in: TransactionBulkCreate,
     current_user=Depends(get_current_user),
-    db=Depends(get_db),
+    db: Session = Depends(get_db),
 ):
     return TransactionService.create_bulk_transactions(db=db, user_id=current_user.id, bulk_in=bulk_in)
 
@@ -151,7 +150,7 @@ def create_bulk_transactions(
 def import_transactions_preview(
     file: UploadFile = File(...),
     current_user=Depends(get_current_user),
-    db=Depends(get_db),
+    db: Session = Depends(get_db),
 ):
     """
     Bước 1 (Preview): Tải file CSV lên để kiểm tra lỗi từng dòng.
@@ -166,7 +165,7 @@ def export_transactions(
     from_date: Optional[date] = Query(None, alias="from"),
     to_date: Optional[date] = Query(None, alias="to"),
     current_user=Depends(get_current_user),
-    db=Depends(get_db),
+    db: Session = Depends(get_db),
 ):
     csv_stream = TransactionService.export_transactions_csv(db, current_user.id, from_date, to_date)
     return StreamingResponse(

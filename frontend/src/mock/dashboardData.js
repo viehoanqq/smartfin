@@ -9,7 +9,7 @@ export const NAV_ITEMS = [
   { id: 'transactions', label: 'Giao dịch', icon: Receipt, active: false },
   { id: 'budget', label: 'Ngân sách', icon: Activity, active: false },
   { id: 'savings', label: 'Tiết kiệm', icon: PiggyBank, active: false },
-  { id: 'analytics', label: 'Thống kê', icon: BarChart2, active: false },
+  { id: 'analytics', label: 'AI Phân tích', icon: BarChart2, active: false },
 ];
 
 export const ADMIN_NAV_ITEMS = [

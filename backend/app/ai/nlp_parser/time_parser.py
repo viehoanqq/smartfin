@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-TIMEZONE = ZoneInfo("Asia/Bangkok")
+TIMEZONE = ZoneInfo("Asia/Ho_Chi_Minh")
 ABSOLUTE = re.compile(r"(?<!\d)(\d{1,2})/(\d{1,2})(?:/(\d{4}))?(?!\d)")
 RELATIVE = re.compile(r"\b(hôm kia|hôm qua|hôm nay)\b", re.I)
 
@@ -18,9 +18,9 @@ class TimeMatch:
 
 
 def parse_time(text: str, now: datetime) -> TimeMatch:
-    if now.tzinfo is None:
-        raise ValueError("now phải có timezone")
-    local_now = now.astimezone(TIMEZONE)
+    aware_now = now.replace(tzinfo=TIMEZONE) if now.tzinfo is None else now
+    local_now = aware_now.astimezone(TIMEZONE)
+
     absolute = ABSOLUTE.search(text)
     if absolute:
         day, month = int(absolute[1]), int(absolute[2])
@@ -39,4 +39,5 @@ def parse_time(text: str, now: datetime) -> TimeMatch:
         offset = {"hôm nay": 0, "hôm qua": 1, "hôm kia": 2}[relative[1].lower()]
         remaining = (text[:relative.start()] + " " + text[relative.end():]).strip()
         return TimeMatch(local_now - timedelta(days=offset), remaining, True)
+
     return TimeMatch(local_now, text, False)

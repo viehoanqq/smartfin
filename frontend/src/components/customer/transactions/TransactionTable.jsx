@@ -107,8 +107,8 @@ const TransactionTable = ({ transactions, currency, pagination, onPageChange, on
                             : 'bg-[#282E40] text-gray-200 border border-[#3A425A]'
                         }`}
                       >
-                        {isNLP && <Sparkles size={12} />}
-                        {isNLP ? 'Tự động' : 'Thủ công'}
+                        {isNLP}
+                        {isNLP ? 'NLP' : 'Thủ công'}
                       </span>
                     </td>
                     <td className="py-4 px-6 text-center whitespace-nowrap">
