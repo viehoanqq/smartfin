@@ -7,6 +7,8 @@ from fastapi import HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
 from app.core.rules import balance_delta
+from app.models import GoalContribution, SavingGoal, Wallet
+from app.services.notification_service import NotificationService
 from app.models import Budget, GoalContribution, SavingGoal
 from app.repositories import transaction_repo
 from app.schemas.transaction import TransactionBulkCreate, TransactionCreate, TransactionUpdate
@@ -36,6 +38,17 @@ def _to_vn_datetime(value, is_end: bool = False) -> Optional[datetime]:
 class TransactionService:
 
     @staticmethod
+    def _lock_saving_resources(db: Session, user_id: int, items):
+        """Same goal-then-wallet lock order as SavingService for saving writes."""
+        savings = [item for item in items if item.type == "saving"]
+        goal_ids = sorted({item.goal_id or item.saving_id for item in savings
+                           if item.goal_id or item.saving_id})
+        if goal_ids:
+            db.query(SavingGoal).filter(SavingGoal.user_id == user_id, SavingGoal.id.in_(goal_ids)).order_by(
+                SavingGoal.id).populate_existing().with_for_update().all()
+            wallet_ids = sorted({item.wallet_id for item in savings})
+            db.query(Wallet).filter(Wallet.user_id == user_id, Wallet.id.in_(wallet_ids)).order_by(
+                Wallet.id).populate_existing().with_for_update().all()
     def _extract_goal_id(data) -> Optional[int]:
         if isinstance(data, dict):
             raw = data.get("goal_id") or data.get("saving_goal_id") or data.get("saving_id")
@@ -56,6 +69,8 @@ class TransactionService:
             )
 
     @staticmethod
+    def _attach_and_sync_budget(db: Session, user_id: int, txn, txn_type: str, category_id: Optional[int], txn_date,
+                                old_budget_id: Optional[int] = None):
     def _require_budget_for_expense(db: Session, user_id: int, txn_type: str, category_id: Optional[int], txn_date):
         if txn_type != "expense":
             return None
@@ -79,6 +94,8 @@ class TransactionService:
             txn.budget_id = new_budget_id
             db.flush()
 
+        for budget_id in sorted({bid for bid in (old_budget_id, new_budget_id) if bid is not None}):
+            BudgetService.sync_budget_spent(db, budget_id, user_id=user_id)
         if new_budget_id:
             BudgetService.sync_budget_spent(db, new_budget_id)
             budget = db.query(Budget).filter(Budget.id == new_budget_id).first()
@@ -99,7 +116,7 @@ class TransactionService:
         goal = (
             db.query(SavingGoal)
             .filter(SavingGoal.id == goal_id, SavingGoal.user_id == user_id)
-            .first()
+            .populate_existing().with_for_update().first()
         )
         if not goal:
             raise HTTPException(status_code=404, detail="Không tìm thấy mục tiêu tiết kiệm")
@@ -107,6 +124,7 @@ class TransactionService:
         if getattr(goal, "status", "active") != "active":
             raise HTTPException(status_code=400, detail="Mục tiêu tiết kiệm này đã hoàn thành hoặc không còn hoạt động")
 
+        previous_status = goal.status
         contributed_at = _to_vn_datetime(getattr(txn, "txn_date", None)) or _now_vn()
         contribution = GoalContribution(
             goal_id=goal.id,
@@ -121,6 +139,8 @@ class TransactionService:
             if hasattr(goal, "status"):
                 goal.status = "completed"
         db.flush()
+        NotificationService.notify_saving(db, goal, "contributed", amount=contribution.amount)
+        NotificationService.notify_saving_transition(db, goal, previous_status)
 
     @staticmethod
     def get_transactions(db: Session, user_id: int, skip: int = 0, limit: int = 50):
@@ -131,6 +151,8 @@ class TransactionService:
         if data.amount <= 0:
             raise HTTPException(status_code=400, detail="Số tiền giao dịch phải lớn hơn 0")
 
+        if data.type == "saving":
+            TransactionService._lock_saving_resources(db, user_id, [data])
         wallet = transaction_repo.get_wallet_by_id(db, data.wallet_id, user_id)
         if not wallet:
             raise HTTPException(status_code=422, detail="Ví không tồn tại hoặc không thuộc người dùng")
@@ -257,10 +279,9 @@ class TransactionService:
                 txn=updated_txn,
                 txn_type=new_type,
                 category_id=new_category_id,
-                txn_date=new_txn_date
+                txn_date=new_txn_date,
+                old_budget_id=old_budget_id,
             )
-            if old_budget_id and old_budget_id != getattr(updated_txn, "budget_id", None):
-                BudgetService.sync_budget_spent(db, old_budget_id)
 
             db.commit()
             db.refresh(updated_txn)
@@ -289,7 +310,7 @@ class TransactionService:
         try:
             transaction_repo.soft_delete_transaction_atomic(db, txn, wallet, revert_delta)
             if old_budget_id:
-                BudgetService.sync_budget_spent(db, old_budget_id)
+                BudgetService.sync_budget_spent(db, old_budget_id, user_id=user_id)
             db.commit()
             return {"message": "Đã xóa giao dịch"}
         except HTTPException:
@@ -368,6 +389,9 @@ class TransactionService:
         if not bulk_in.transactions:
             raise HTTPException(status_code=400, detail="Danh sách giao dịch trống")
 
+        if any(item.type == "saving" for item in bulk_in.transactions):
+            TransactionService._lock_saving_resources(db, user_id, bulk_in.transactions)
+
         unique_wallet_ids = set(t.wallet_id for t in bulk_in.transactions)
         wallets_map = {}
 
@@ -422,6 +446,8 @@ class TransactionService:
 
             if synced_budget_ids:
                 db.flush()
+                for b_id in sorted(synced_budget_ids):
+                    BudgetService.sync_budget_spent(db, b_id, user_id=user_id)
                 for b_id in synced_budget_ids:
                     BudgetService.sync_budget_spent(db, b_id)
                     budget = db.query(Budget).filter(Budget.id == b_id).first()

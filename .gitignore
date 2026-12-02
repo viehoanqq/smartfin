@@ -50,3 +50,5 @@ Desktop.ini
 *.user
 *.userosscache
 *.sln.docstates
+
+backend/app/models/biencoder_run1_e3_b16/

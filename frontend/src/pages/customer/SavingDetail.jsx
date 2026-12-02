@@ -34,6 +34,7 @@ export default function SavingDetail() {
       ]);
 
       if (goalRes?.data) {
+        window.dispatchEvent(new Event('notifications-changed'));
         setGoal(goalRes.data);
       }
       if (walletRes?.data?.balance != null) {
@@ -83,6 +84,7 @@ export default function SavingDetail() {
         { headers }
       );
 
+      window.dispatchEvent(new Event('notifications-changed'));
       setShowDepositModal(false);
       setDepositAmount('');
       await fetchDetail();
@@ -115,6 +117,7 @@ export default function SavingDetail() {
         { headers }
       );
 
+      window.dispatchEvent(new Event('notifications-changed'));
       setShowExtendModal(false);
       setExtendValue(3);
       alert(`Đã gia hạn thành công thêm ${addedDuration} ${goal.period === 'thang' ? 'tháng' : 'năm'}!`);
@@ -139,6 +142,7 @@ export default function SavingDetail() {
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
       await axios.post(`${API_BASE}/savings/${id}/withdraw`, {}, { headers });
+      window.dispatchEvent(new Event('notifications-changed'));
 
       alert(`Đã rút ${currentAmt.toLocaleString('vi-VN')} đ về ví chính và hủy mục tiêu!`);
       await fetchDetail();

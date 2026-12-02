@@ -108,8 +108,9 @@ def update_transaction_atomic(
 
 
 def soft_delete_transaction_atomic(db: Session, txn: Transaction, wallet: Wallet, revert_delta: int):
+    # The service commits wallet, transaction, budget and notification together.
     wallet.balance += revert_delta
-    txn.delete_at = _now_vn()
+    txn.delete_at = func.now()
     db.flush()
     return True
 
@@ -119,8 +120,7 @@ def restore_transaction_atomic(db: Session, txn: Transaction, wallet: Wallet, ap
     txn.delete_at = None
     db.flush()
     return txn
-
-
+    
 def get_filtered_transactions(
     db: Session,
     user_id: int,

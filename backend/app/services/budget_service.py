@@ -4,6 +4,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.models import Budget, Transaction
+from app.services.notification_service import NotificationService
 
 VN_TZ = timezone(timedelta(hours=7))
 
@@ -51,11 +52,17 @@ class BudgetService:
         )
 
     @staticmethod
-    def sync_budget_spent(db: Session, budget_id: Optional[int], ref_dt: Optional[datetime] = None) -> None:
+    def sync_budget_spent(db: Session, budget_id: Optional[int], *, user_id: Optional[int] = None) -> None:
+        """Tính lại current_amount của budget từ các giao dịch expense chưa bị xóa mềm."""
         if not budget_id:
             return
 
-        budget = db.query(Budget).filter(Budget.id == budget_id).first()
+        db.flush()
+        # Refresh the high-water mark after waiting for concurrent transactions.
+        query = db.query(Budget).filter(Budget.id == budget_id)
+        if user_id is not None:
+            query = query.filter(Budget.user_id == user_id)
+        budget = query.populate_existing().with_for_update().first()
         if not budget:
             return
 
@@ -74,6 +81,7 @@ class BudgetService:
         )
 
         budget.current_amount = int(total_spent or 0)
+        NotificationService.notify_budget_threshold(db, budget)
         db.flush()
 
     @staticmethod
