@@ -7,13 +7,11 @@ from fastapi import HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
 from app.core.rules import balance_delta
-from app.models import GoalContribution, SavingGoal, Wallet
-from app.services.notification_service import NotificationService
-from app.models import Budget, GoalContribution, SavingGoal
+from app.models import Budget, GoalContribution, SavingGoal, Wallet
 from app.repositories import transaction_repo
 from app.schemas.transaction import TransactionBulkCreate, TransactionCreate, TransactionUpdate
-from app.services.analytics_service import AnalyticsService
 from app.services.budget_service import BudgetService
+from app.services.notification_service import NotificationService
 
 SAVING_LOCKED_MSG = "Giao dịch tiết kiệm được quản lý ở mục Mục tiêu tiết kiệm, không sửa hoặc xóa tại đây"
 MISSING_BUDGET_MSG = "Bạn chưa thiết lập ngân sách cho danh mục này. Vui lòng vào mục Ngân sách đặt hạn mức trước khi lưu giao dịch chi."
@@ -41,14 +39,18 @@ class TransactionService:
     def _lock_saving_resources(db: Session, user_id: int, items):
         """Same goal-then-wallet lock order as SavingService for saving writes."""
         savings = [item for item in items if item.type == "saving"]
-        goal_ids = sorted({item.goal_id or item.saving_id for item in savings
-                           if item.goal_id or item.saving_id})
+        goal_ids = sorted({
+            gid for item in savings
+            if (gid := TransactionService._extract_goal_id(item)) is not None
+        })
         if goal_ids:
             db.query(SavingGoal).filter(SavingGoal.user_id == user_id, SavingGoal.id.in_(goal_ids)).order_by(
                 SavingGoal.id).populate_existing().with_for_update().all()
             wallet_ids = sorted({item.wallet_id for item in savings})
             db.query(Wallet).filter(Wallet.user_id == user_id, Wallet.id.in_(wallet_ids)).order_by(
                 Wallet.id).populate_existing().with_for_update().all()
+
+    @staticmethod
     def _extract_goal_id(data) -> Optional[int]:
         if isinstance(data, dict):
             raw = data.get("goal_id") or data.get("saving_goal_id") or data.get("saving_id")
@@ -69,8 +71,6 @@ class TransactionService:
             )
 
     @staticmethod
-    def _attach_and_sync_budget(db: Session, user_id: int, txn, txn_type: str, category_id: Optional[int], txn_date,
-                                old_budget_id: Optional[int] = None):
     def _require_budget_for_expense(db: Session, user_id: int, txn_type: str, category_id: Optional[int], txn_date):
         if txn_type != "expense":
             return None
@@ -81,7 +81,15 @@ class TransactionService:
         return matched_budget
 
     @staticmethod
-    def _attach_and_sync_budget(db: Session, user_id: int, txn, txn_type: str, category_id: Optional[int], txn_date):
+    def _attach_and_sync_budget(
+        db: Session,
+        user_id: int,
+        txn,
+        txn_type: str,
+        category_id: Optional[int],
+        txn_date,
+        old_budget_id: Optional[int] = None,
+    ):
         effective_dt = _to_vn_datetime(txn_date) or _now_vn()
         matched_budget = (
             TransactionService._require_budget_for_expense(db, user_id, txn_type, category_id, effective_dt)
@@ -96,11 +104,6 @@ class TransactionService:
 
         for budget_id in sorted({bid for bid in (old_budget_id, new_budget_id) if bid is not None}):
             BudgetService.sync_budget_spent(db, budget_id, user_id=user_id)
-        if new_budget_id:
-            BudgetService.sync_budget_spent(db, new_budget_id)
-            budget = db.query(Budget).filter(Budget.id == new_budget_id).first()
-            if budget is not None:
-                AnalyticsService.notify_for_budget(db=db, user_id=user_id, budget=budget)
 
     @staticmethod
     def _attach_and_sync_saving(db: Session, user_id: int, txn, data: TransactionCreate):
@@ -448,11 +451,6 @@ class TransactionService:
                 db.flush()
                 for b_id in sorted(synced_budget_ids):
                     BudgetService.sync_budget_spent(db, b_id, user_id=user_id)
-                for b_id in synced_budget_ids:
-                    BudgetService.sync_budget_spent(db, b_id)
-                    budget = db.query(Budget).filter(Budget.id == b_id).first()
-                    if budget is not None:
-                        AnalyticsService.notify_for_budget(db=db, user_id=user_id, budget=budget)
 
             db.commit()
             return created_txns

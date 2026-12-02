@@ -52,7 +52,13 @@ class BudgetService:
         )
 
     @staticmethod
-    def sync_budget_spent(db: Session, budget_id: Optional[int], *, user_id: Optional[int] = None) -> None:
+    def sync_budget_spent(
+        db: Session,
+        budget_id: Optional[int],
+        ref_dt: Optional[datetime] = None,
+        *,
+        user_id: Optional[int] = None,
+    ) -> None:
         """Tính lại current_amount của budget từ các giao dịch expense chưa bị xóa mềm."""
         if not budget_id:
             return

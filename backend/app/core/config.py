@@ -10,7 +10,9 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 999 
     REFRESH_TOKEN_EXPIRE_DAYS: int = 999
     GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-flash-latest"
+    GEMINI_BASE_URL: str = "https://generativelanguage.googleapis.com/v1beta"
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
+    GEMINI_FALLBACK_MODEL: str = "gemini-3.1-flash-lite,gemini-flash-lite-latest"
     NLP_ENCODER_DIR: str = ""
     NLP_EXAMPLES_CSV: str = ""
     NLP_CATEGORY_K: int = 7

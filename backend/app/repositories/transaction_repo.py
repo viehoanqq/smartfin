@@ -2,6 +2,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from typing import Dict, List, Optional
 
 from sqlalchemy.orm import Session
+from sqlalchemy.sql import func
 
 from app.core.rules import balance_delta
 from app.models.domain import NLPFeedback, Transaction, Wallet

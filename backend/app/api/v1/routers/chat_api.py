@@ -87,7 +87,7 @@ def send_message(data: ChatRequest, db: Session = Depends(get_db), user=Depends(
             if m.role in {"user", "model"}
         ]
     facts = financial_context(db, user.id, question)
-    answer = generate_answer(question, facts, previous)
+    answer = generate_answer(question, facts, previous, db=db, user_id=user.id)
     if session is None:
         session = ChatSession(user_id=user.id, title=question[:80])
         db.add(session)
