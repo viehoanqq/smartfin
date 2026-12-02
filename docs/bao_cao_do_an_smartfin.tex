@@ -1,4 +1,4 @@
-\documentclass[12pt,a4paper]{report}
+\documentclass[14pt,a4paper]{extreport}
 
 \usepackage{iftex}
 \ifPDFTeX
@@ -14,7 +14,7 @@
   \setmonofont{Consolas}
 \fi
 
-\usepackage[top=2.5cm,bottom=2.5cm,left=3.0cm,right=2.0cm]{geometry}
+\usepackage[top=3.0cm,bottom=3.0cm,left=3.5cm,right=2.0cm,headheight=18pt,headsep=0.6cm]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{array,booktabs,longtable,tabularx,multirow}
 \usepackage{graphicx}
@@ -31,7 +31,12 @@
 
 \onehalfspacing
 \setlength{\parindent}{1.0cm}
-\setlength{\parskip}{4pt}
+\setlength{\parskip}{3pt}
+\emergencystretch=1.5em
+
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+\numberwithin{equation}{chapter}
 
 \definecolor{sfblue}{RGB}{37,99,235}
 \definecolor{sfemerald}{RGB}{5,150,105}
@@ -49,17 +54,33 @@
   showstringspaces=false
 }
 
+% Đánh số trang ở giữa, phía trên mọi trang giấy theo quy định Trường ĐH Sài Gòn
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\textit{Báo cáo Đồ án Chuyên ngành --- Hệ thống SmartFin}}
-\fancyhead[R]{\small\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyhead[C]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
 
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
 \newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
 
 \captionsetup{font=small,labelfont=bf}
+\captionsetup[table]{position=top}
+\captionsetup[figure]{position=bottom}
+
+\graphicspath{{images/}}
+\newcommand{\smartfinscreenshot}[3][0.94\linewidth]{%
+  \IfFileExists{images/#2}{%
+    \includegraphics[width=#1]{#2}%
+  }{%
+    \fbox{\parbox{0.92\linewidth}{\centering\vspace{0.5cm}\textbf{[Khung chờ chèn ảnh chụp màn hình: \texttt{images/#2}]}\\[0.2cm]\small #3\vspace{0.5cm}}}%
+  }%
+}
 
 \begin{document}
 
@@ -69,11 +90,11 @@
 \begin{titlepage}
 \begin{tikzpicture}[remember picture,overlay]
   \draw[line width=1.6pt,sfblue]
-    ($(current page.north west)+(1.8cm,-1.6cm)$) rectangle
-    ($(current page.south east)+(-1.5cm,1.6cm)$);
+    ($(current page.north west)+(2.2cm,-1.6cm)$) rectangle
+    ($(current page.south east)+(-1.4cm,1.6cm)$);
   \draw[line width=0.5pt,sfblue]
-    ($(current page.north west)+(1.95cm,-1.75cm)$) rectangle
-    ($(current page.south east)+(-1.65cm,1.75cm)$);
+    ($(current page.north west)+(2.35cm,-1.75cm)$) rectangle
+    ($(current page.south east)+(-1.55cm,1.75cm)$);
 \end{tikzpicture}
 
 \centering
@@ -81,37 +102,37 @@
 \textbf{TRƯỜNG ĐẠI HỌC SÀI GÒN}\\
 \textbf{KHOA CÔNG NGHỆ THÔNG TIN}
 
-\vspace{1.2cm}
+\vspace{0.8cm}
 \rule{6cm}{0.6pt}
 
-\vspace{1.2cm}
+\vspace{0.9cm}
 {\Large\textbf{BÁO CÁO ĐỒ ÁN CHUYÊN NGÀNH}}
 
-\vspace{1.0cm}
-{\Large\textbf{\color{sfblue} XÂY DỰNG HỆ THỐNG QUẢN LÝ TÀI CHÍNH CÁ NHÂN\\
+\vspace{0.7cm}
+{\large\textbf{\color{sfblue} XÂY DỰNG HỆ THỐNG QUẢN LÝ TÀI CHÍNH CÁ NHÂN\\
 TÍCH HỢP TRÍ TUỆ NHÂN TẠO VÀ XỬ LÝ NGÔN NGỮ TỰ NHIÊN}}
 
-\vspace{0.5cm}
+\vspace{0.35cm}
 {\normalsize\textbf{Hệ thống SmartFin}}
 
-\vspace{1.6cm}
+\vspace{1.0cm}
 \begin{flushleft}
-\hspace{1.0cm}\textbf{Sinh viên thực hiện:}
-\begin{enumerate}[leftmargin=2.2cm,itemsep=4pt]
+\hspace{0.4cm}\textbf{Sinh viên thực hiện:}
+\begin{enumerate}[leftmargin=1.4cm,itemsep=3pt]
   \item \textbf{Nguyễn Việt Hoàng} --- MSSV: \texttt{3122560022} --- Lớp: \texttt{DKP1221}\\
-  Ngành: Kỹ Thuật Phần Mềm --- Chuyên ngành: Lập Trình Web Và Ứng Dụng\\
-  Email: \texttt{viethoang0101010@gmail.com}
+  {\small Ngành: Kỹ Thuật Phần Mềm --- Chuyên ngành: Lập Trình Web Và Ứng Dụng}\\
+  {\small Email: \texttt{viethoang0101010@gmail.com}}
   \item \textbf{Trần Kim Minh} --- MSSV: \texttt{3122410244} --- Lớp: \texttt{DCT1222}\\
-  Ngành: Công Nghệ Thông Tin --- Chuyên ngành: Kỹ Thuật Phần Mềm\\
-  Email: \texttt{tranminhnt2@gmail.com}
+  {\small Ngành: Công Nghệ Thông Tin --- Chuyên ngành: Kỹ Thuật Phần Mềm}\\
+  {\small Email: \texttt{tranminhnt2@gmail.com}}
   \item \textbf{Trần Thao} --- MSSV: \texttt{3123410339} --- Lớp: \texttt{DCT1233}\\
-  Ngành: Công Nghệ Thông Tin --- Chuyên ngành: Hệ Thống Thông Tin\\
-  Email: \texttt{1tran23a@gmail.com}
+  {\small Ngành: Công Nghệ Thông Tin --- Chuyên ngành: Hệ Thống Thông Tin}\\
+  {\small Email: \texttt{1tran23a@gmail.com}}
 \end{enumerate}
 \end{flushleft}
 
 \vfill
-\rule{5cm}{0.4pt}\\[0.3cm]
+\rule{5cm}{0.4pt}\\[0.25cm]
 \textbf{TP. Hồ Chí Minh, năm 2026}
 \end{titlepage}
 
@@ -125,19 +146,19 @@ TÍCH HỢP TRÍ TUỆ NHÂN TẠO VÀ XỬ LÝ NGÔN NGỮ TỰ NHIÊN}}
 
 Nhóm thực hiện xin gửi lời cảm ơn chân thành đến Ban Giám hiệu Trường Đại học Sài Gòn, Ban Chủ nhiệm Khoa Công nghệ Thông tin cùng quý thầy cô giảng viên đã tận tình giảng dạy, truyền đạt kiến thức nền tảng về kỹ nghệ phần mềm, cơ sở dữ liệu và trí tuệ nhân tạo trong suốt quá trình học tập.
 
-Đặc biệt, nhóm xin bày tỏ lòng biết ơn sâu sắc đến giảng viên hướng dẫn đã định hướng đề tài, góp ý phản biện về mặt học thuật, cấu trúc dữ liệu thử nghiệm và kiến trúc tích hợp mô hình xử lý ngôn ngữ tự nhiên tiếng Việt vào ứng dụng thực tế. Những góp ý quý báu đó giúp nhóm kịp thời chuyển đổi từ phương án zero-shot thuần túy sang phương án tinh chỉnh mô hình Vietnamese Bi-Encoder kết hợp $k$-NN có học thích nghi từ phản hồi người dùng và hoàn thiện các tính năng trợ lý ảo, phân tích tài chính thông minh.
+Đặc biệt, nhóm xin bày tỏ lòng biết ơn sâu sắc đến giảng viên hướng dẫn đã định hướng đề tài, góp ý phản biện về mặt học thuật, cấu trúc dữ liệu thử nghiệm và kiến trúc tích hợp mô hình xử lý ngôn ngữ tự nhiên tiếng Việt vào ứng dụng thực tế. Những góp ý quý báu đó giúp nhóm kịp thời chuyển đổi từ phương án zero-shot thuần túy sang phương án tinh chỉnh mô hình Vietnamese Bi-Encoder kết hợp $k$-NN có học thích nghi từ phản hồi người dùng, cũng như nâng cấp Trợ lý ảo Chatbot sang kiến trúc Function Calling an toàn và hoàn thiện phân hệ phân tích tài chính thông minh.
 
 Mặc dù đã nỗ lực kiểm thử và hoàn thiện mã nguồn, báo cáo khó tránh khỏi những thiếu sót nhất định. Nhóm rất mong nhận được ý kiến đóng góp của quý thầy cô hội đồng để tiếp tục hoàn thiện hệ thống SmartFin.
 
 \chapter*{TÓM TẮT ĐỒ ÁN}
 \addcontentsline{toc}{chapter}{Tóm tắt đồ án}
 
-Đồ án thực hiện nghiên cứu, thiết kế và xây dựng hệ thống web quản lý tài chính cá nhân thông minh \textbf{SmartFin} nhằm giải quyết rào cản nhập liệu thủ công phức tạp và thiếu hỗ trợ phân tích hành vi tiêu dùng cá nhân trên các ứng dụng ghi chép chi tiêu truyền thống. Hệ thống kết hợp kiến trúc web hiện đại (\textbf{FastAPI}, \textbf{SQLAlchemy}, \textbf{PostgreSQL + pgvector}, \textbf{React 19 + Vite}) với ba phân hệ trí tuệ nhân tạo cốt lõi:
+Đồ án thực hiện nghiên cứu, thiết kế và xây dựng hệ thống web quản lý tài chính cá nhân thông minh \textbf{SmartFin} nhằm giải quyết rào cản nhập liệu thủ công phức tạp và thiếu hỗ trợ phân tích hành vi tiêu dùng cá nhân trên các ứng dụng ghi chép chi tiêu truyền thống. Hệ thống kết hợp kiến trúc web phân tầng hiện đại (\textbf{FastAPI}, \textbf{SQLAlchemy}, \textbf{PostgreSQL + pgvector}, \textbf{React 19 + Vite}) với \textbf{51 endpoints} API trên 12 nhóm router, 12 bảng CSDL quan hệ và ba phân hệ trí tuệ nhân tạo cốt lõi:
 
 \begin{enumerate}[itemsep=3pt]
-  \item \textbf{Nhập giao dịch bằng tiếng Việt tự nhiên (NLP Parser + Bi-Encoder $k$-NN):} Cho phép nhập một hoặc nhiều giao dịch trong cùng một câu văn tự do chứa từ viết tắt và tiếng lóng tiền tệ (\textit{``Hôm qua ăn phở 45k, nhận lương 10 triệu, bỏ ống heo tiết kiệm 500k''}). Pipeline kết hợp bộ tách vế câu (hỗ trợ mô hình PhoBERT gán nhãn chuỗi BIO và bộ tách luật dự phòng), trích xuất tất định số tiền nguyên VND dùng \texttt{Decimal}, thời gian tương đối/tuyệt đối, tên ví, nhận diện loại giao dịch và phân loại danh mục theo ngữ nghĩa bằng mô hình \texttt{vietnamese-bi-encoder} đã được tinh chỉnh (\texttt{biencoder\_run1\_e3\_b16}, \texttt{BatchHardTripletLoss}) cùng thuật toán Cosine $k$-NN ($K=3$, ngưỡng $0{,}58$) và vòng lặp học từ phản hồi cá nhân hóa (\texttt{nlp\_feedback}). Trên bộ dữ liệu kiểm duyệt 3.030 mẫu gồm 16 danh mục (\texttt{train=2.122}, \texttt{val=454}, \texttt{test=454}), mô hình đạt \textbf{Accuracy $96{,}7\%$ / Macro-F1 $96{,}2\%$} trên tập Validation và \textbf{Accuracy $94{,}7\%$ / Macro-F1 $93{,}2\%$} trên tập Test với độ trễ trung bình \textbf{$117{,}7$ ms/câu} trên CPU, vượt xa Bi-Encoder gốc zero-shot (Validation Accuracy $72{,}9\%$) và baseline TF-IDF + LinearSVC (Test Accuracy $88{,}1\%$).
-  \item \textbf{Trợ lý ảo tài chính (Chatbot Gemini — FR40/FR42):} Kiến trúc truy vấn ngữ cảnh tài chính chỉ đọc, cô lập chặt chẽ theo \texttt{user\_id} từ JWT; tự động phân tích tối đa 4 kỳ so sánh và tính toán kế hoạch mục tiêu tích lũy trước khi gửi qua Google Gemini REST API (\texttt{gemini-flash-latest} kèm model dự phòng \texttt{gemini-flash-lite-latest} và bộ trả lời tất định khi vượt hạn ngạch), cam kết không bịa số liệu và không tự ghi/sửa giao dịch.
-  \item \textbf{Phân tích thông minh và cảnh báo sớm (AnalyticsService — FR44–FR48):} Tự động tính nhịp độ tiêu dùng để cảnh báo sớm vượt ngân sách (FR45), phát hiện giao dịch bất thường trong cửa sổ 90 ngày bằng ngưỡng $\max(2\mu, \mu + 1{,}5\sigma)$ (FR46), sinh nhận xét tài chính định kỳ (FR47), dự báo chi tiêu tháng kế tiếp theo trọng số lịch sử và nhịp hiện tại (FR44) và đề xuất phân bổ ngân sách 50/30/20 (FR48).
+  \item \textbf{Nhập giao dịch bằng tiếng Việt tự nhiên (NLP Parser + Bi-Encoder $k$-NN):} Cho phép nhập một hoặc nhiều giao dịch trong cùng một câu văn tự do chứa từ viết tắt và tiếng lóng tiền tệ (\textit{``Hôm qua ăn phở 45k, nhận lương 10 triệu, bỏ ống heo tiết kiệm 500k''}). Pipeline kết hợp bộ tách vế câu (hỗ trợ mô hình PhoBERT gán nhãn chuỗi BIO và bộ tách luật dự phòng), trích xuất tất định số tiền nguyên VND dùng \texttt{Decimal}, thời gian tương đối/tuyệt đối, tên ví, nhận diện loại giao dịch và phân loại danh mục theo ngữ nghĩa bằng mô hình \texttt{vietnamese-bi-encoder} đã được tinh chỉnh (\texttt{biencoder\_run1\_e3\_b16}, \texttt{BatchHardTripletLoss}) cùng thuật toán Cosine $k$-NN ($K=3$, ngưỡng $0{,}58$) và vòng lặp học từ phản hồi cá nhân hóa (\texttt{nlp\_feedback}). Trên bộ dữ liệu kiểm duyệt 3.030 mẫu gồm 16 danh mục (\texttt{train=2.122}, \texttt{val=454}, \texttt{test=454}), mô hình đạt \textbf{Accuracy $96{,}7\%$ / Macro-F1 $96{,}2\%$} trên tập Validation và \textbf{Accuracy $94{,}7\%$ / Macro-F1 $93{,}2\%$} trên tập Test với độ trễ trung bình \textbf{$93{,}0$ ms/câu} trên CPU, vượt xa Bi-Encoder gốc zero-shot (Validation Accuracy $72{,}7\%$) và baseline TF-IDF + LinearSVC (Test Accuracy $88{,}1\%$).
+  \item \textbf{Trợ lý ảo tài chính (Chatbot Gemini Function Calling --- FR36--FR43):} Xây dựng theo kiến trúc 3 tầng chuẩn mực (\texttt{chat\_api} $\rightarrow$ \texttt{ChatService} $\rightarrow$ \texttt{chat\_repo}) kết hợp \textbf{11 tool chỉ đọc} ở Backend được bảo vệ chặt chẽ bằng \texttt{user\_id} trích từ JWT. Khi hỏi đáp qua Google Gemini REST API (\texttt{gemini-3.5-flash-lite} kèm chuỗi dự phòng \texttt{gemini-3.1-flash-lite}, \texttt{gemini-flash-lite-latest} và bộ trả lời tất định \texttt{\_fallback\_answer()} khi hết hạn ngạch), mô hình tự động gọi đa vòng tối đa 4 lượt các dịch vụ phân tích/truy vấn dữ liệu thật, trích xuất liên kết sâu xác thực (\texttt{/transactions?txn\_id=...}, \texttt{/savings/\{id\}}) lưu vào \texttt{slots\_json}, sàng lọc chặt câu hỏi ngoài phạm vi tài chính và đồng bộ giao diện tối kèm ngăn kéo lịch sử cuộc trò chuyện.
+  \item \textbf{Phân tích thông minh, cảnh báo sớm và tìm kiếm thời gian thực (AnalyticsService --- FR44--FR49):} Cung cấp 5 endpoint phân tích (\texttt{/overview}, \texttt{/cashflow-summary}, \texttt{/monthly-trend}, \texttt{/spending-habits}, \texttt{/period-comparison}) tự động tính nhịp độ tiêu dùng để cảnh báo sớm vượt ngân sách (FR45), phát hiện chi tiêu bất thường trong cửa sổ 90 ngày bằng ngưỡng $\max(2\mu, \mu + 1{,}5\sigma)$ (FR46), sinh nhận xét tài chính định kỳ (FR47), dự báo chi tiêu tháng kế tiếp theo trọng số lịch sử và nhịp hiện tại (FR44), đề xuất phân bổ 50/30/20 (FR48), kèm thanh tìm kiếm giao dịch thời gian thực (\texttt{TransactionSearchBar}) trên thanh điều hướng.
 \end{enumerate}
 
 \tableofcontents
@@ -146,9 +167,10 @@ Mặc dù đã nỗ lực kiểm thử và hoàn thiện mã nguồn, báo cáo 
 
 \chapter*{DANH MỤC TỪ VIẾT TẮT}
 \addcontentsline{toc}{chapter}{Danh mục từ viết tắt}
-\begin{table}[H]
-\centering
-\begin{tabular}{L{3.2cm}L{11.0cm}}
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{L{3.2cm}L{10.6cm}}
 \toprule
 \textbf{Từ viết tắt} & \textbf{Nghĩa đầy đủ / Giải thích} \\
 \midrule
@@ -158,6 +180,7 @@ Bi-Encoder & Mô hình mạng đôi ánh xạ từng câu độc lập thành ve
 CRUD & Create, Read, Update, Delete (Tạo, Đọc, Cập nhật, Xóa) \\
 ERD & Entity-Relationship Diagram (Sơ đồ thực thể -- liên kết) \\
 FR / NFR & Functional Requirement / Non-Functional Requirement \\
+JSON / JSONB & JavaScript Object Notation / Binary JSON trong PostgreSQL \\
 JWT & JSON Web Token (Mã thông báo xác thực phiên đăng nhập) \\
 $k$-NN & $k$-Nearest Neighbors ($k$ láng giềng gần nhất) \\
 LLM & Large Language Model (Mô hình ngôn ngữ lớn) \\
@@ -175,7 +198,7 @@ UI / UX & User Interface / User Experience \\
 VND & Việt Nam Đồng \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{center}
 
 \clearpage
 \pagenumbering{arabic}
@@ -187,7 +210,7 @@ VND & Việt Nam Đồng \\
 \addcontentsline{toc}{chapter}{Mở đầu}
 
 \section*{Lý do chọn đề tài}
-Trong bối cảnh chi tiêu cá nhân ngày càng đa dạng và thanh toán không dùng tiền mặt được thúc đẩy mạnh mẽ thông qua Đề án phát triển thanh toán không dùng tiền mặt tại Việt Nam giai đoạn 2021--2025 \cite{ref1}, các khoản chi nhỏ lẻ phát sinh liên tục và phân tán trên nhiều nguồn tiền như tiền mặt, tài khoản ngân hàng, ví điện tử. Nhu cầu kiểm soát dòng tiền của sinh viên và người mới đi làm ngày càng rõ rệt. Tuy nhiên, rào cản lớn khiến người dùng nhanh chóng từ bỏ thói quen ghi chép tài chính là thao tác nhập liệu thủ công tốn thời gian qua biểu mẫu nhiều bước: mở form, tự chọn ví, nhập lại số tiền, tìm đúng danh mục cho từng giao dịch nhỏ lẻ.
+Trong bối cảnh chi tiêu cá nhân ngày càng đa dạng và thanh toán không dùng tiền mặt được thúc đẩy mạnh mẽ thông qua Đề án phát triển thanh toán không dùng tiền mặt tại Việt Nam giai đoạn 2021--2025~\cite{ref1}, các khoản chi nhỏ lẻ phát sinh liên tục và phân tán trên nhiều nguồn tiền như tiền mặt, tài khoản ngân hàng, ví điện tử. Nhu cầu kiểm soát dòng tiền của sinh viên và người mới đi làm ngày càng rõ rệt. Tuy nhiên, rào cản lớn khiến người dùng nhanh chóng từ bỏ thói quen ghi chép tài chính là thao tác nhập liệu thủ công tốn thời gian qua biểu mẫu nhiều bước: mở form, tự chọn ví, nhập lại số tiền, tìm đúng danh mục cho từng giao dịch nhỏ lẻ.
 
 Bên cạnh đó, thói quen ghi chú đời thường của người dùng Việt diễn ra rất tự nhiên qua các câu văn ngắn gọn, không chuẩn ngữ pháp, chứa nhiều từ viết tắt và tiếng lóng tiền tệ như \textit{``cf 25k''}, \textit{``đổ xăng 60k rồi mua thuốc 85k''}, \textit{``nhận lương 10 triệu''}, \textit{``sửa xe hết 5 lít''}. Với sự phát triển của các mô hình xử lý ngôn ngữ tự nhiên mã nguồn mở và mô hình ngôn ngữ lớn, hệ thống hoàn toàn có thể tự động bóc tách các thực thể cốt lõi (số tiền, thời gian, ví, loại giao dịch) và phân loại danh mục theo ngữ nghĩa ngay trong một ứng dụng web hoàn chỉnh. Xuất phát từ thực tiễn trên, nhóm thực hiện đề tài \textbf{``Xây dựng hệ thống quản lý tài chính cá nhân tích hợp trí tuệ nhân tạo và xử lý ngôn ngữ tự nhiên'' (SmartFin)}.
 
@@ -196,16 +219,16 @@ Bên cạnh đó, thói quen ghi chú đời thường của người dùng Vi�
 \begin{enumerate}[itemsep=2pt]
   \item Giảm thiểu công sức nhập liệu thủ công thông qua cơ chế nhập một hoặc nhiều giao dịch bằng câu tiếng Việt tự nhiên đời thường và kiểm tra bản nháp trước khi lưu.
   \item Tự động phân loại danh mục giao dịch tiếng Việt với độ chính xác cao trên phần cứng CPU thông thường, kết hợp khả năng thích nghi cá nhân hóa từ phản hồi của từng người dùng.
-  \item Hỗ trợ người dùng ra quyết định chi tiêu chủ động thông qua trợ lý ảo hỏi đáp số liệu cá nhân, cảnh báo sớm nguy cơ vượt ngân sách, phát hiện chi tiêu bất thường, dự báo chi tiêu và gợi ý phân bổ 50/30/20.
+  \item Hỗ trợ người dùng ra quyết định chi tiêu chủ động thông qua trợ lý ảo hỏi đáp số liệu cá nhân theo cơ chế Function Calling, cảnh báo sớm nguy cơ vượt ngân sách, phát hiện chi tiêu bất thường, dự báo chi tiêu và gợi ý phân bổ 50/30/20.
   \item Nghiên cứu, triển khai và so sánh thực nghiệm các phương pháp phân loại trên tập dữ liệu ghi chú tài chính tiếng Việt đã kiểm duyệt do nhóm xây dựng.
 \end{enumerate}
 
 \section*{Đối tượng và phạm vi nghiên cứu}
 \begin{itemize}[itemsep=2pt]
-  \item \textbf{Đối tượng nghiên cứu:} Cấu trúc câu ghi chú tài chính tiếng Việt đời thường, các kỹ thuật chuẩn hóa/tách từ tiếng Việt, biểu diễn câu ngữ nghĩa (sentence embedding), phân loại $k$-NN, truy xuất ngữ cảnh SQL cho LLM và kiến trúc ứng dụng web đa tầng tích hợp AI.
+  \item \textbf{Đối tượng nghiên cứu:} Cấu trúc câu ghi chú tài chính tiếng Việt đời thường, các kỹ thuật chuẩn hóa/tách từ tiếng Việt, biểu diễn câu ngữ nghĩa (sentence embedding), phân loại $k$-NN, cơ chế gọi hàm công cụ (Function Calling) truy xuất dữ liệu SQL chỉ đọc cho LLM và kiến trúc ứng dụng web đa tầng tích hợp AI.
   \item \textbf{Phạm vi dữ liệu:} Xử lý văn bản tiếng Việt dạng không cấu trúc (câu nhập giao dịch ngắn có từ viết tắt/tiếng lóng tiền tệ và câu hỏi tài chính cá nhân); chưa mở rộng sang nhận dạng chữ từ ảnh hóa đơn (OCR) hoặc giọng nói.
-  \item \textbf{Phạm vi nghiệp vụ:} Quản lý tài chính cá nhân độc lập gồm tài khoản người dùng, ví tiền, danh mục chuẩn hóa (\texttt{expense}, \texttt{income}, \texttt{saving}), giao dịch thu/chi/tiết kiệm, ngân sách, mục tiêu tiết kiệm, thông báo, phân tích thông minh và quản trị.
-  \item \textbf{Phạm vi công nghệ và điều chỉnh so với đề cương ban đầu:} Ở giai đoạn đề cương, nhóm dự kiến dùng hoàn toàn mô hình zero-shot không tinh chỉnh (Bi-Encoder gốc, BGE-M3, E5, mDeBERTa), tự triển khai Qwen2.5, dùng Prophet/Chronos/Isolation Forest và React TypeScript + Redis. Trong quá trình hiện thực, qua đo kiểm thực tế trên dữ liệu nội bộ, Bi-Encoder gốc chỉ đạt Accuracy $72{,}9\%$, nên nhóm đã bổ sung bước tinh chỉnh (fine-tuning) có giám sát cho bản sao của \texttt{vietnamese-bi-encoder} (nâng lên $94{,}7\%$ Test Accuracy) kèm baseline đối chứng TF-IDF + LinearSVC ($88{,}1\%$ Test Accuracy); sử dụng Google Gemini REST API kèm fallback tất định cho trợ lý ảo để bảo đảm tính ổn định; dùng mô hình thống kê trọng số và Z-score/mean-std phù hợp với chuỗi giao dịch ngắn hạn; và chuẩn hóa frontend trên React 19 (JavaScript/Vite) cùng bộ đệm vector \texttt{.npz} kết hợp PostgreSQL/pgvector. Báo cáo trình bày đầy đủ cả nền tảng lý thuyết trong đề cương lẫn kết quả thực nghiệm trung thực của hệ thống đang vận hành.
+  \item \textbf{Phạm vi nghiệp vụ:} Quản lý tài chính cá nhân độc lập gồm tài khoản người dùng, ví tiền, danh mục chuẩn hóa (\texttt{expense}, \texttt{income}, \texttt{saving}), giao dịch thu/chi/tiết kiệm kèm tìm kiếm thời gian thực, ngân sách, mục tiêu tiết kiệm, thông báo, phân tích thông minh và quản trị.
+  \item \textbf{Phạm vi công nghệ và điều chỉnh so với đề cương ban đầu:} Ở giai đoạn đề cương, nhóm dự kiến dùng hoàn toàn mô hình zero-shot không tinh chỉnh (Bi-Encoder gốc, BGE-M3, E5, mDeBERTa), tự triển khai Qwen2.5, dùng Prophet/Chronos/Isolation Forest và React TypeScript + Redis. Trong quá trình hiện thực, qua đo kiểm thực tế trên dữ liệu nội bộ, Bi-Encoder gốc chỉ đạt Accuracy $72{,}7\%$ (Macro-F1 $75{,}9\%$), nên nhóm đã bổ sung bước tinh chỉnh (fine-tuning) có giám sát cho bản sao của \texttt{vietnamese-bi-encoder} (nâng lên $94{,}7\%$ Test Accuracy) kèm baseline đối chứng TF-IDF + LinearSVC ($88{,}1\%$ Test Accuracy); sử dụng Google Gemini REST API hỗ trợ Function Calling với 11 tool backend kèm chuỗi model dự phòng và fallback tất định cho trợ lý ảo để bảo đảm tính ổn định; dùng mô hình thống kê trọng số và Z-score/mean-std phù hợp với chuỗi giao dịch ngắn hạn; và chuẩn hóa frontend trên React 19 (JavaScript/Vite) cùng bộ đệm vector \texttt{.npz} kết hợp PostgreSQL/pgvector. Báo cáo trình bày đầy đủ cả nền tảng lý thuyết trong đề cương lẫn kết quả thực nghiệm trung thực của hệ thống đang vận hành.
 \end{itemize}
 
 \section*{Phương pháp nghiên cứu và kế hoạch thực hiện}
@@ -215,7 +238,9 @@ Bên cạnh đó, thói quen ghi chú đời thường của người dùng Vi�
 \centering
 \caption{Kế hoạch thực hiện đề tài trong 10 tuần}
 \label{tab:plan}
-\begin{tabular}{C{1.1cm}L{9.4cm}L{3.5cm}}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{C{1.1cm}L{9.1cm}L{3.6cm}}
 \toprule
 \textbf{Tuần} & \textbf{Công việc thực hiện} & \textbf{Sản phẩm / Ghi chú} \\
 \midrule
@@ -224,10 +249,10 @@ Bên cạnh đó, thói quen ghi chú đời thường của người dùng Vi�
 3 & Xây dựng module Auth/JWT, Ví, Danh mục, Giao dịch, quy tắc \texttt{balance\_delta}; thiết kế rule-based NLP Parser & Bộ test đơn vị \texttt{test\_nlp\_rules} \\
 4 & Xây dựng Ngân sách, Mục tiêu tiết kiệm, Cảnh báo, Dashboard; biên tập tập câu mẫu và tách dữ liệu \texttt{run1} & 3.030 mẫu gán nhãn 16 lớp \\
 5 & Tích hợp NLP + Bi-Encoder fine-tuned + $k$-NN + vòng lặp \texttt{nlp\_feedback} + tùy chọn PhoNLP NER & Mô hình \texttt{biencoder\_run1\_e3\_b16} \\
-6 & Xây dựng Chatbot trợ lý tài chính đa phiên (\texttt{chat\_sessions}, \texttt{chat\_messages}, Gemini REST + SQL context) & Chatbot FR40/FR42 hoạt động \\
-7 & Xây dựng module Phân tích thông minh (FR44--FR48) và hệ thống thông báo khử trùng lặp & Trang \texttt{Analytics.jsx} \& NotificationBell \\
-8 & Kiểm thử đơn vị, tích hợp, giao diện; rà soát mã nguồn sau hợp nhất và vá lỗi đồng bộ & Báo cáo test \& lint/build \\
-9--10 & Hoàn thiện tài liệu tóm tắt kỹ thuật, viết báo cáo đồ án chi tiết, chuẩn bị demo và bảo vệ & Báo cáo hoàn chỉnh \\
+6 & Xây dựng Chatbot trợ lý tài chính 3 tầng với Gemini Function Calling (11 tool chỉ đọc) \& liên kết sâu & Chatbot FR36--FR43 hoàn chỉnh \\
+7 & Xây dựng module Phân tích thông minh (FR44--FR49, 5 endpoint), chuông thông báo và tìm kiếm giao dịch header & \texttt{AnalyticsService} \& SearchBar \\
+8 & Kiểm thử đơn vị, tích hợp, giao diện; rà soát mã nguồn sau hợp nhất và đồng bộ UI tối & Bộ test pytest \& oxlint/build \\
+9--10 & Hoàn thiện tài liệu kỹ thuật, chuẩn hóa báo cáo đồ án chi tiết, chuẩn bị demo và bảo vệ & Báo cáo khoa học hoàn chỉnh \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -256,7 +281,7 @@ Từ quan sát thói quen ghi chú của nhóm và phân tích ngữ liệu chi 
 Tại Việt Nam, các ứng dụng phổ biến như \textit{Money Lover}, \textit{Sổ Thu Chi MISA} hay tiện ích thống kê tích hợp trong ví điện tử \textit{MoMo} đã hoàn thiện tốt việc ghi chép thủ công, phân loại danh mục cơ bản, theo dõi ví liên kết và xuất báo cáo trực quan. Tuy nhiên, phần lớn vẫn xoay quanh nhập liệu biểu mẫu truyền thống hoặc ghép từ khóa cứng nhắc; khi người dùng gõ câu tiếng Việt tự do có nhiều khoản chi lồng ghép viết tắt, tính năng gợi ý thông minh còn hạn chế hoặc yêu cầu nâng cấp gói trả phí.
 
 \subsection{Các ứng dụng quốc tế}
-Trên thế giới, nhiều sản phẩm tài chính cá nhân đã ứng dụng mạnh AI đàm thoại, tiêu biểu là trợ lý ảo \textit{Erica} của Bank of America (ra mắt năm 2018, phục vụ hàng triệu lượt tương tác mỗi ngày giúp tra cứu chi tiêu, cảnh báo trùng lặp và tư vấn dòng tiền) \cite{ref11}, cùng các nền tảng lập ngân sách chuyên sâu như \textit{YNAB} (quy tắc phân bổ từng đồng tiền) hay \textit{Cleo}. Điểm chung của các hệ thống này là tối ưu chủ yếu cho tiếng Anh, gắn chặt với hạ tầng Open Banking nước ngoài nên khó phù hợp trực tiếp với thói quen tiếng Việt đời thường (kết hợp từ không dấu, viết tắt \texttt{cf}, \texttt{ck}, tiếng lóng \texttt{lít}, \texttt{củ}, \texttt{k}).
+Trên thế giới, nhiều sản phẩm tài chính cá nhân đã ứng dụng mạnh AI đàm thoại, tiêu biểu là trợ lý ảo \textit{Erica} của Bank of America (ra mắt năm 2018, phục vụ hàng triệu lượt tương tác mỗi ngày giúp tra cứu chi tiêu, cảnh báo trùng lặp và tư vấn dòng tiền)~\cite{ref11}, cùng các nền tảng lập ngân sách chuyên sâu như \textit{YNAB} (quy tắc phân bổ từng đồng tiền) hay \textit{Cleo}. Điểm chung của các hệ thống này là tối ưu chủ yếu cho tiếng Anh, gắn chặt với hạ tầng Open Banking nước ngoài nên khó phù hợp trực tiếp với thói quen tiếng Việt đời thường (kết hợp từ không dấu, viết tắt \texttt{cf}, \texttt{ck}, tiếng lóng \texttt{lít}, \texttt{củ}, \texttt{k}).
 
 \subsection{Đánh giá và khoảng trống nghiên cứu}
 Bảng~\ref{tab:survey} đối chiếu đặc điểm các nhóm giải pháp hiện hữu với mục tiêu đặt ra cho SmartFin.
@@ -265,15 +290,17 @@ Bảng~\ref{tab:survey} đối chiếu đặc điểm các nhóm giải pháp hi
 \centering
 \caption{So sánh định tính các giải pháp quản lý tài chính hiện có và SmartFin}
 \label{tab:survey}
-\begin{tabular}{L{4.0cm}C{2.4cm}C{2.4cm}C{2.4cm}C{2.8cm}}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{L{3.3cm}C{2.3cm}C{2.3cm}C{2.3cm}C{2.8cm}}
 \toprule
 \textbf{Tiêu chí} & \textbf{App thu chi truyền thống VN} & \textbf{Ví điện tử (MoMo, ZaloPay)} & \textbf{App quốc tế + Chatbot AI} & \textbf{Hệ thống SmartFin} \\
 \midrule
 Nhập đa giao dịch bằng câu tiếng Việt tự do & Không / Rất hạn chế & Chỉ ghi từ thanh toán ví & Chủ yếu tiếng Anh & \textbf{Hỗ trợ đầy đủ kèm xem trước} \\
 Xử lý tiếng lóng tiền tệ & Không & Không & Không & \textbf{Hỗ trợ \texttt{k, lít, củ, tr, m}} \\
 Tự phân loại danh mục theo ngữ nghĩa & Luật từ khóa đơn giản & Tự gán theo merchant & Có (tiếng Anh) & \textbf{Bi-Encoder fine-tuned + $k$-NN} \\
-Học thích nghi theo từng người dùng & Hạn chế & Không & Có (mức gói trả phí) & \textbf{Vòng lặp \texttt{nlp\_feedback} riêng user} \\
-Trợ lý hỏi đáp & Ít có / Cơ bản & Hỏi đáp FAQ & Tốt (tiếng Anh) & \textbf{Gemini + SQL Context cô lập} \\
+Học thích nghi theo từng người dùng & Hạn chế & Không & Có (gói trả phí) & \textbf{Vòng lặp \texttt{nlp\_feedback} riêng user} \\
+Trợ lý hỏi đáp số liệu thật & Ít có / Cơ bản & Hỏi đáp FAQ & Tốt (tiếng Anh) & \textbf{Gemini Function Calling (11 tool)} \\
 Cảnh báo sớm \& gợi ý 50/30/20 & Báo cáo cuối kỳ & Thống kê tháng & Có ở bản Pro & \textbf{Tích hợp trực tiếp} \\
 \bottomrule
 \end{tabular}
@@ -282,9 +309,9 @@ Cảnh báo sớm \& gợi ý 50/30/20 & Báo cáo cuối kỳ & Thống kê th�
 \section{Mục tiêu và yêu cầu đặt ra cho hệ thống}
 Hệ thống SmartFin được xây dựng nhằm đáp ứng đồng bộ ba nhóm yêu cầu cốt lõi:
 \begin{itemize}[itemsep=2pt]
-  \item \textbf{Tính chính xác và an toàn dữ liệu tài chính:} Toàn bộ thay đổi số dư ví, tiến độ ngân sách tháng, đóng góp tiết kiệm phải tuân thủ quy tắc nguyên tử; người dùng luôn là người phê duyệt cuối cùng đối với bản nháp do AI sinh ra (Human-in-the-loop) và trợ lý Chatbot không có quyền ghi vào CSDL nghiệp vụ.
+  \item \textbf{Tính chính xác và an toàn dữ liệu tài chính:} Toàn bộ thay đổi số dư ví, tiến độ ngân sách tháng, đóng góp tiết kiệm phải tuân thủ quy tắc nguyên tử; người dùng luôn là người phê duyệt cuối cùng đối với bản nháp do AI sinh ra (Human-in-the-loop) và trợ lý Chatbot chỉ được phép gọi các hàm công cụ chỉ đọc (read-only tools), không có quyền ghi vào CSDL nghiệp vụ.
   \item \textbf{Khả năng xử lý ngôn ngữ Việt thực tế:} Pipeline NLP phải tách được câu phức nhiều giao dịch, không nhầm ngày \texttt{dd/mm} thành số tiền, xử lý được viết tắt/tiếng lóng và giữ thời gian suy luận trên CPU ở mức tương tác thời gian thực.
-  \item \textbf{Kiến trúc mở, dễ bảo trì và kiểm chứng:} Mã nguồn backend tách lớp (Routers -- Services -- Repositories -- AI Modules), có migration Alembic chuẩn hóa, bộ test tự động cho cả luật nghiệp vụ lẫn mô hình NLP/Chat và CI kiểm tra tự động mỗi lần đẩy mã.
+  \item \textbf{Kiến trúc mở, dễ bảo trì và kiểm chứng:} Mã nguồn backend tách lớp chuẩn mực (Routers -- Services -- Repositories -- Schemas -- AI Modules), có migration Alembic chuẩn hóa, bộ test tự động cho cả luật nghiệp vụ lẫn mô hình NLP/Chat/Tools và CI kiểm tra tự động mỗi lần đẩy mã.
 \end{itemize}
 
 % ==============================================================================
@@ -300,26 +327,28 @@ Khác với tiếng Anh dùng khoảng trắng để phân định ranh giới t
 Do đó, trước khi suy luận phân loại, văn bản trong SmartFin được chuẩn hóa Unicode về dạng \textbf{NFC}, chuyển chữ thường, mở rộng từ viết tắt tài chính và đi qua hai công cụ chuẩn tiếng Việt:
 \begin{itemize}[itemsep=2pt]
   \item \textbf{Underthesea (\texttt{text\_normalize}):} Chuẩn hóa ký tự dấu thanh đúng quy tắc chính tả tiếng Việt (ví dụ: chuẩn hóa vị trí dấu \textit{``hoà''}/\textit{``hòa''}, bỏ ký tự nhiễu).
-  \item \textbf{VnCoreNLP (\texttt{RDRSegmenter}) \cite{ref6}:} Bộ tách từ dựa trên phương pháp Ripple-Down Rules học các cây luật ngoại lệ từ kho ngữ liệu, đạt độ chính xác tách từ cao (F1 $> 97{,}9\%$ trên dữ liệu chuẩn tiếng Việt) với tốc độ nhanh trên CPU nhờ thực thi qua Java JVM (\texttt{VnCoreNLP-1.2.jar}), nối các từ ghép bằng dấu gạch dưới \texttt{\_} tương thích hoàn toàn với từ vựng của PhoBERT.
+  \item \textbf{VnCoreNLP (\texttt{RDRSegmenter})~\cite{ref6}:} Bộ tách từ dựa trên phương pháp Ripple-Down Rules học các cây luật ngoại lệ từ kho ngữ liệu, đạt độ chính xác tách từ cao ($\mathrm{F1} > 97{,}9\%$ trên dữ liệu chuẩn tiếng Việt) với tốc độ nhanh trên CPU nhờ thực thi qua Java JVM (\texttt{VnCoreNLP-1.2.jar}), nối các từ ghép bằng dấu gạch dưới \texttt{\_} tương thích hoàn toàn với từ vựng của PhoBERT.
 \end{itemize}
 
 \subsection{Kiến trúc Transformer, BERT và PhoBERT}
-Kiến trúc \textbf{Transformer} được Vaswani và cộng sự đề xuất năm 2017 \cite{ref5} loại bỏ cơ chế hồi quy tuần tự, sử dụng hoàn toàn cơ chế \textit{Self-Attention} cho phép tính toán ngữ cảnh song song giữa mọi cặp token trong câu. Cơ chế \textit{Scaled Dot-Product Attention} được xác định theo công thức:
+Kiến trúc \textbf{Transformer} được Vaswani và cộng sự đề xuất năm 2017~\cite{ref5} loại bỏ cơ chế hồi quy tuần tự, sử dụng hoàn toàn cơ chế \textit{Self-Attention} cho phép tính toán ngữ cảnh song song giữa mọi cặp token trong câu. Cơ chế \textit{Scaled Dot-Product Attention} được xác định theo Biểu thức~\eqref{eq:attention}:
 \begin{equation}
+\label{eq:attention}
   \mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\left(\frac{Q K^{\top}}{\sqrt{d_k}}\right)V
 \end{equation}
 trong đó $Q, K, V$ lần lượt là các ma trận truy vấn (Query), khóa (Key) và giá trị (Value), còn $d_k$ là số chiều của vector khóa.
 
-Dựa trên kiến trúc bộ mã hóa hai chiều của BERT/RoBERTa, mô hình \textbf{PhoBERT} (Nguyen \& Nguyen, 2020) \cite{ref2} là mô hình ngôn ngữ đơn ngữ quy mô lớn đầu tiên huấn luyện chuyên biệt cho tiếng Việt trên 20 GB văn bản tiếng Việt đã tách từ bằng \texttt{VnCoreNLP}. PhoBERT đóng vai trò bộ xương sống (backbone) cho hầu hết các tác vụ hiểu ngữ nghĩa tiếng Việt hiện nay, bao gồm cả mô hình \texttt{vietnamese-bi-encoder} và \texttt{PhoNLP}.
+Dựa trên kiến trúc bộ mã hóa hai chiều của BERT/RoBERTa, mô hình \textbf{PhoBERT} của Nguyen và Nguyen~\cite{ref2} là mô hình ngôn ngữ đơn ngữ quy mô lớn đầu tiên huấn luyện chuyên biệt cho tiếng Việt trên 20 GB văn bản tiếng Việt đã tách từ bằng \texttt{VnCoreNLP}. PhoBERT đóng vai trò bộ xương sống (backbone) cho hầu hết các tác vụ hiểu ngữ nghĩa tiếng Việt hiện nay, bao gồm cả mô hình \texttt{vietnamese-bi-encoder} và \texttt{PhoNLP}.
 
 \subsection{Nhận dạng thực thể có tên với PhoNLP}
-\textbf{PhoNLP} (Nguyen \& Nguyen, 2021) \cite{ref7} là mô hình đa tác vụ (multi-task learning) xây dựng trên nền PhoBERT để thực hiện đồng thời ba tác vụ: gán nhãn từ loại (POS tagging), nhận dạng thực thể có tên (NER với các nhãn B-ORG, I-ORG, B-LOC, I-LOC, B-PER...) và phân tích cú pháp phụ thuộc (dependency parsing). Việc khai thác chia sẻ tầng biểu diễn giữa phân tích cú pháp và NER giúp PhoNLP trích xuất tốt các tên tổ chức/cửa hàng (ORG) hoặc địa điểm (LOC) ngay trong các ghi chú chi tiêu ngắn. Trong SmartFin, PhoNLP được tích hợp thành mô-đun tùy chọn (\texttt{ner.py}, kích hoạt khi \texttt{NLP\_ENABLE\_NER=true}) để gợi ý tên cửa hàng (\texttt{merchant}) và địa điểm (\texttt{location}) mà không can thiệp vào quyết định số tiền hay danh mục.
+\textbf{PhoNLP} của Nguyen và Nguyen~\cite{ref7} là mô hình đa tác vụ (multi-task learning) xây dựng trên nền PhoBERT để thực hiện đồng thời ba tác vụ: gán nhãn từ loại (POS tagging), nhận dạng thực thể có tên (NER với các nhãn B-ORG, I-ORG, B-LOC, I-LOC, B-PER...) và phân tích cú pháp phụ thuộc (dependency parsing). Việc khai thác chia sẻ tầng biểu diễn giữa phân tích cú pháp và NER giúp PhoNLP trích xuất tốt các tên tổ chức/cửa hàng (ORG) hoặc địa điểm (LOC) ngay trong các ghi chú chi tiêu ngắn. Trong SmartFin, PhoNLP được tích hợp thành mô-đun tùy chọn (\texttt{ner.py}, kích hoạt khi \texttt{NLP\_ENABLE\_NER=true}) để gợi ý tên cửa hàng (\texttt{merchant}) và địa điểm (\texttt{location}) mà không can thiệp vào quyết định số tiền hay danh mục.
 
 \subsection{Biểu diễn câu và mô hình Bi-Encoder}
-Cross-Encoder đưa đồng thời hai câu vào một lượt qua Transformer nên tốn chi phí $O(N)$ lần chạy mạng nơ-ron cho mỗi truy vấn khi tìm trong $N$ câu mẫu. Ngược lại, \textbf{Sentence-BERT / Bi-Encoder} (Reimers \& Gurevych, 2019) \cite{ref3} sử dụng hai nhánh chia sẻ trọng số (Siamese network) để ánh xạ độc lập từng câu $s$ thành vector biểu diễn kích thước cố định $v \in \mathbb{R}^d$ (thông qua \textit{mean pooling} trên lớp ẩn cuối và chuẩn hóa L2). Nhờ đó, toàn bộ kho câu mẫu huấn luyện được mã hóa sẵn một lần duy nhất, còn khi suy luận chỉ cần mã hóa câu nhập mới và tính tích vô hướng cosine trong vài micro-giây.
+Cross-Encoder đưa đồng thời hai câu vào một lượt qua Transformer nên tốn chi phí $O(N)$ lần chạy mạng nơ-ron cho mỗi truy vấn khi tìm trong $N$ câu mẫu. Ngược lại, \textbf{Sentence-BERT / Bi-Encoder} của Reimers và Gurevych~\cite{ref3} sử dụng hai nhánh chia sẻ trọng số (Siamese network) để ánh xạ độc lập từng câu $s$ thành vector biểu diễn kích thước cố định $v \in \mathbb{R}^d$ (thông qua \textit{mean pooling} trên lớp ẩn cuối và chuẩn hóa L2). Nhờ đó, toàn bộ kho câu mẫu huấn luyện được mã hóa sẵn một lần duy nhất, còn khi suy luận chỉ cần mã hóa câu nhập mới và tính tích vô hướng cosine trong vài micro-giây.
 
-SmartFin sử dụng mô hình nền \texttt{bkai-foundation-models/vietnamese-bi-encoder} \cite{ref4} (kế thừa PhoBERT, đầu ra vector 768 chiều). Bên cạnh suy luận ban đầu, nhóm áp dụng tinh chỉnh metric learning bằng hàm mất mát \textbf{Batch Hard Triplet Loss} dựa trên khoảng cách cosine (\texttt{cosine\_distance}, biên $\alpha = 0{,}2$):
+SmartFin sử dụng mô hình nền \texttt{bkai-foundation-models/vietnamese-bi-encoder}~\cite{ref4} (kế thừa PhoBERT, đầu ra vector 768 chiều). Bên cạnh suy luận ban đầu, nhóm áp dụng tinh chỉnh metric learning bằng hàm mất mát \textbf{Batch Hard Triplet Loss} dựa trên khoảng cách cosine (\texttt{cosine\_distance}, biên $\alpha = 0{,}2$) theo Biểu thức~\eqref{eq:triplet}:
 \begin{equation}
+\label{eq:triplet}
   \mathcal{L}_{\mathrm{BatchHard}} = \frac{1}{|B|} \sum_{a \in B} \max\!\left(0,\; \max_{p \in P(a)} d(v_a, v_p) - \min_{n \in N(a)} d(v_a, v_n) + \alpha\right)
 \end{equation}
 trong đó với mỗi câu neo (anchor) $a$ thuộc mini-batch $B$, thuật toán chọn mẫu cùng nhãn xa nhất (hardest positive $p$) và mẫu khác nhãn gần nhất (hardest negative $n$) với khoảng cách $d(u, v) = 1 - \cos(u, v)$, giúp kéo cụm câu cùng danh mục xích lại gần và đẩy ranh giới giữa các danh mục dễ nhầm như \textit{Nhà ở} -- \textit{Hóa đơn} -- \textit{Mua sắm} ra xa nhau.
@@ -327,7 +356,7 @@ trong đó với mỗi câu neo (anchor) $a$ thuộc mini-batch $B$, thuật to�
 \section{Phân loại văn bản không cần huấn luyện và học khoảng cách}
 
 \subsection{Thuật toán $k$ láng giềng gần nhất ($k$-NN)}
-Với bộ phân loại dựa trên vector ngữ nghĩa, gọi $q$ là vector của ghi chú cần phân loại, $e_i$ là vector của câu mẫu thứ $i$ có nhãn danh mục $y_i$, và $N_k(q)$ là tập $k$ câu mẫu có độ tương đồng lớn nhất với $q$. Do các vector đều được chuẩn hóa đơn vị ($\|q\|=\|e_i\|=1$), độ tương đồng cosine giữa $q$ và $e_i$ (biểu thức \ref{eq:cos}) và điểm tổng hợp của danh mục $c$ (biểu thức \ref{eq:score}, kèm xếp hạng trung bình theo nhóm trong \texttt{knn.py}) được xác định như sau:
+Với bộ phân loại dựa trên vector ngữ nghĩa, gọi $q$ là vector của ghi chú cần phân loại, $e_i$ là vector của câu mẫu thứ $i$ có nhãn danh mục $y_i$, và $N_k(q)$ là tập $k$ câu mẫu có độ tương đồng lớn nhất với $q$. Do các vector đều được chuẩn hóa đơn vị ($\|q\|=\|e_i\|=1$), độ tương đồng cosine giữa $q$ và $e_i$ theo Biểu thức~\eqref{eq:cos} và điểm tổng hợp của danh mục $c$ theo Biểu thức~\eqref{eq:score} được xác định như sau:
 \begin{equation}
 \label{eq:cos}
   \cos(q, e_i) = \frac{q \cdot e_i}{\|q\|\cdot\|e_i\|}
@@ -336,16 +365,18 @@ Với bộ phân loại dựa trên vector ngữ nghĩa, gọi $q$ là vector c�
 \label{eq:score}
   \mathrm{score}(c) = \sum_{i \in N_k(q),\, y_i = c} \cos(q, e_i)
 \end{equation}
-Trong cài đặt thực tế (\texttt{backend/app/ai/classifier/knn.py}), với mỗi danh mục xuất hiện trong top-$k$ láng giềng, hệ thống tính đồng thời điểm đại diện cực đại $\max(\cos)$ làm độ tin cậy hiển thị và điểm trung bình $\overline{\cos}$ để xếp hạng ưu tiên danh mục đồng thuận cao; nếu điểm đại diện chưa đạt ngưỡng tin cậy \texttt{NLP\_CATEGORY\_THRESHOLD} ($0{,}58$), hệ thống vẫn trả top-3 gợi ý nhưng yêu cầu người dùng xác nhận thay vì tự điền mù quáng.
+Trong cài đặt thực tế (\texttt{backend/app/ai/classifier/knn.py}), với mỗi danh mục xuất hiện trong top-$k$ láng giềng, hệ thống tính đồng thời điểm đại diện cực đại $\max(\cos)$ làm độ tin cậy hiển thị và điểm trung bình $\overline{\cos}$ để xếp hạng ưu tiên danh mục đồng thuận cao; nếu điểm đại diện chưa đạt ngưỡng tin cậy cấu hình (\texttt{NLP\_CATEGORY\_THRESHOLD=0.58} trong \texttt{.env}, mặc định dự phòng trong mã nguồn là $0{,}50$), hệ thống vẫn trả top-3 gợi ý nhưng yêu cầu người dùng xác nhận thay vì tự điền mù quáng.
 
 \subsection{Phân loại zero-shot dựa trên NLI}
 Phân loại zero-shot (như \texttt{mDeBERTa-v3-base-mnli-xnli}) hoặc đối chiếu embedding đa ngôn ngữ (\texttt{BGE-M3}, \texttt{Multilingual-E5}) không cần dữ liệu gắn nhãn trước mà quy bài toán phân loại về đánh giá cặp tiền đề -- giả thuyết (premise--hypothesis). Đây là hướng đối chứng lý thuyết quan trọng trong đề cương khi chưa có dữ liệu gắn nhãn; tuy nhiên khi đã xây dựng được kho dữ liệu kiểm duyệt 3.030 mẫu tiếng Việt chuyên biệt, Bi-Encoder tiếng Việt fine-tuned cho tốc độ suy luận nhanh hơn đáng kể và độ chính xác cao hơn trên ghi chú ngắn có từ viết tắt đời thường.
 
-\subsection{Nhận diện ý định và trích xuất tham số cho trợ lý ảo}
-Định tuyến ngữ nghĩa (semantic routing) sử dụng vector mẫu ý định để ánh xạ câu hỏi về đúng hàm truy vấn cơ sở dữ liệu. Trong phiên bản triển khai thực tế của SmartFin, để xử lý linh hoạt các câu hỏi ghép nhiều kỳ thời gian, đặt mục tiêu tài chính tự do và hỏi về bất kỳ khía cạnh nào của số liệu cá nhân, hệ thống kết hợp bộ trích xuất tham số tất định (\texttt{\_periods}, \texttt{\_parse\_goal\_amount}, \texttt{\_parse\_months}, \texttt{\_is\_out\_of\_scope}) cùng khả năng hiểu ngữ nghĩa sâu của LLM (\texttt{Gemini}) trên khung JSON dữ liệu thật đã được tính sẵn từ PostgreSQL.
+\subsection{Nhận diện ý định, trích xuất tham số và kỹ thuật Function Calling cho trợ lý ảo}
+Đối với trợ lý ảo hỏi đáp số liệu tài chính, cách tiếp cận truyền thống dùng bộ định tuyến ngữ nghĩa (semantic routing) hoặc nhồi sẵn toàn bộ bản tóm tắt JSON cố định vào prompt đầu vào bộc lộ hạn chế khi câu hỏi yêu cầu tra cứu chi tiết một giao dịch cụ thể, lọc theo khoảng ngày linh hoạt (\textit{``7 ngày qua''}, \textit{``từ đầu tháng đến nay''}) hoặc kết hợp nhiều truy vấn liên tiếp.
+
+Nhằm khắc phục giới hạn đó, các mô hình ngôn ngữ lớn hiện đại cung cấp cơ chế \textbf{Function Calling (Tool Use)}~\cite{ref12}: lập trình viên khai báo danh sách hàm công cụ (\texttt{functionDeclarations}) kèm lược đồ tham số JSON Schema rõ ràng; LLM tự quyết định gọi một hoặc nhiều công cụ phù hợp theo ngữ cảnh, nhận kết quả JSON thực từ Backend rồi mới tổng hợp câu trả lời cuối cùng (ReAct multi-turn loop). Trong SmartFin, kiến trúc này được kết hợp hai lớp bảo vệ: (1) lớp sàng lọc phạm vi câu hỏi và bộ trích xuất kỳ/mục tiêu tất định khi fallback (\texttt{\_is\_out\_of\_scope}, \texttt{\_periods}, \texttt{\_parse\_goal\_amount}, \texttt{\_parse\_months}), và (2) bộ \textbf{11 tool chỉ đọc} thi hành ở Backend với ràng buộc \texttt{user\_id} trích từ JWT, bảo đảm an toàn dữ liệu và loại bỏ hoàn toàn hiện tượng bịa đặt số liệu tài chính.
 
 \subsection{Các độ đo đánh giá phân loại}
-Với bài toán phân loại $K$ lớp, gọi $\mathrm{TP}, \mathrm{FP}, \mathrm{FN}$ lần lượt là số mẫu dự đoán đúng lớp đang xét, dự đoán nhầm từ lớp khác sang lớp đang xét và bỏ sót mẫu thuộc lớp đang xét. Các độ đo đánh giá theo từng lớp và toàn cục gồm:
+Với bài toán phân loại $K$ lớp, gọi $\mathrm{TP}, \mathrm{FP}, \mathrm{FN}$ lần lượt là số mẫu dự đoán đúng lớp đang xét, dự đoán nhầm từ lớp khác sang lớp đang xét và bỏ sót mẫu thuộc lớp đang xét. Bốn độ đo đánh giá chuẩn cho từng lớp và toàn cục được xác định lần lượt theo Biểu thức~\eqref{eq:precision}, Biểu thức~\eqref{eq:recall}, Biểu thức~\eqref{eq:f1} và Biểu thức~\eqref{eq:macrof1}:
 \begin{equation}
 \label{eq:precision}
   \mathrm{Precision} = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FP}}
@@ -362,12 +393,12 @@ Với bài toán phân loại $K$ lớp, gọi $\mathrm{TP}, \mathrm{FP}, \mathr
 \label{eq:macrof1}
   \mathrm{F1\text{-}macro} = \frac{1}{K} \sum_{k=1}^{K} \mathrm{F1}_k
 \end{equation}
-Chỉ số $\mathrm{F1\text{-}macro}$ có vai trò đặc biệt quan trọng vì bộ dữ liệu ghi chú tài chính có lớp thiểu số \textit{Khác} (chỉ 30 mẫu tổng thể, 4 mẫu trên tập test), đảm bảo mô hình không chỉ đạt Accuracy cao nhờ các lớp lớn.
+Chỉ số $\mathrm{F1\text{-}macro}$ ở Biểu thức~\eqref{eq:macrof1} có vai trò đặc biệt quan trọng vì bộ dữ liệu ghi chú tài chính có lớp thiểu số \textit{Khác} (chỉ 30 mẫu tổng thể, 4 mẫu trên tập test), đảm bảo mô hình không chỉ đạt Accuracy cao nhờ các lớp lớn.
 
 \section{Dự báo chuỗi thời gian và phát hiện bất thường}
 
 \subsection{Mô hình Prophet}
-Mô hình chuỗi thời gian cộng tính \textbf{Prophet} (Taylor \& Letham, 2018) \cite{ref8} phân rã dữ liệu theo phương trình $y(t) = g(t) + s(t) + h(t) + \epsilon_t$ gồm thành phần xu hướng, mùa vụ (tuần/tháng/năm) và ngày lễ. Để đánh giá bài toán dự báo giá trị thực tế $y_t$ và giá trị dự báo $\hat{y}_t$ trên $n$ thời điểm kiểm tra, hai chỉ số sai số tiêu chuẩn là:
+Mô hình chuỗi thời gian cộng tính \textbf{Prophet} do Taylor và Letham đề xuất~\cite{ref8} phân rã dữ liệu theo phương trình $y(t) = g(t) + s(t) + h(t) + \epsilon_t$ gồm thành phần xu hướng, mùa vụ (tuần/tháng/năm) và ngày lễ. Để đánh giá bài toán dự báo giá trị thực tế $y_t$ và giá trị dự báo $\hat{y}_t$ trên $n$ thời điểm kiểm tra, hai chỉ số sai số tiêu chuẩn được xác định lần lượt qua Biểu thức~\eqref{eq:mae} và Biểu thức~\eqref{eq:mape}:
 \begin{equation}
 \label{eq:mae}
   \mathrm{MAE} = \frac{1}{n} \sum_{t=1}^{n} |y_t - \hat{y}_t|
@@ -378,21 +409,21 @@ Mô hình chuỗi thời gian cộng tính \textbf{Prophet} (Taylor \& Letham, 2
 \end{equation}
 
 \subsection{Mô hình nền tảng Chronos}
-\textbf{Chronos} (Ansari et al., 2024) \cite{ref9} lượng tử hóa chuỗi số thực liên tục thành các token rời rạc để áp dụng trực tiếp kiến trúc mô hình ngôn ngữ (T5) vào dự báo chuỗi thời gian theo cơ chế zero-shot và xác suất. Prophet và Chronos phát huy sức mạnh khi người dùng tích lũy được lịch sử chi tiêu liên tục nhiều tháng/năm; với dữ liệu khởi đầu của người dùng mới (chỉ 1--2 tháng), SmartFin ưu tiên công thức kết hợp nhịp chi hiện tại và trung bình tháng hoàn chỉnh trong \texttt{AnalyticsService}.
+\textbf{Chronos} của Ansari và cộng sự~\cite{ref9} lượng tử hóa chuỗi số thực liên tục thành các token rời rạc để áp dụng trực tiếp kiến trúc mô hình ngôn ngữ (T5) vào dự báo chuỗi thời gian theo cơ chế zero-shot và xác suất. Prophet và Chronos phát huy sức mạnh khi người dùng tích lũy được lịch sử chi tiêu liên tục nhiều tháng/năm; với dữ liệu khởi đầu của người dùng mới (chỉ 1--2 tháng), SmartFin ưu tiên công thức kết hợp nhịp chi hiện tại và trung bình tháng hoàn chỉnh trong phân hệ \texttt{AnalyticsService} (\texttt{analytics\_forecast.py}).
 
 \subsection{Thuật toán Isolation Forest và phát hiện ngoại lệ thống kê}
-\textbf{Isolation Forest} (Liu et al., 2008) \cite{ref10} phát hiện bất thường phi tham số dựa trên tính chất điểm dữ liệu dị biệt cần ít lần phân chia ngẫu nhiên hơn (độ dài đường đi ngắn hơn trên cây iTree). Song song đó, với phân tích theo từng danh mục ngắn hạn của tài chính cá nhân, phương pháp thống kê dựa trên kỳ vọng $\mu$ và độ lệch chuẩn quần thể $\sigma$ (\textit{Z-score}) kết hợp ngưỡng hệ số nhân $\max(2\mu, \mu + 1{,}5\sigma)$ cho khả năng giải thích trực quan ngay lập tức (``gấp $k$ lần mức trung bình danh mục'') mà không cần huấn luyện lại cây trên dữ liệu ít mẫu.
+\textbf{Isolation Forest} do Liu và cộng sự nghiên cứu~\cite{ref10} phát hiện bất thường phi tham số dựa trên tính chất điểm dữ liệu dị biệt cần ít lần phân chia ngẫu nhiên hơn (độ dài đường đi ngắn hơn trên cây iTree). Song song đó, với phân tích theo từng danh mục ngắn hạn của tài chính cá nhân, phương pháp thống kê dựa trên kỳ vọng $\mu$ và độ lệch chuẩn quần thể $\sigma$ (\textit{Z-score}) kết hợp ngưỡng hệ số nhân $\max(2\mu, \mu + 1{,}5\sigma)$ cho khả năng giải thích trực quan ngay lập tức (``gấp $k$ lần mức trung bình danh mục'') mà không cần huấn luyện lại cây trên dữ liệu ít mẫu.
 
 \section{Công nghệ xây dựng hệ thống}
 
 \subsection{FastAPI và SQLAlchemy}
-\textbf{FastAPI} (\texttt{>=0.115.0}) cung cấp nền tảng API bất đồng bộ tốc độ cao, tích hợp Pydantic v2 xác thực dữ liệu đầu vào/đầu ra nghiêm ngặt và tự động sinh tài liệu OpenAPI/Swagger. \textbf{SQLAlchemy 2.0} kết hợp \textbf{Alembic} quản lý lược đồ CSDL quan hệ nhất quán, tách rõ tầng router, service và repository.
+\textbf{FastAPI} (\texttt{>=0.115.0})~\cite{ref13} cung cấp nền tảng API hiệu năng cao trên hệ sinh thái Python, tích hợp Pydantic v2 xác thực dữ liệu đầu vào/đầu ra nghiêm ngặt và tự động sinh tài liệu OpenAPI/Swagger. \textbf{SQLAlchemy 2.0} kết hợp \textbf{Alembic} quản lý lược đồ CSDL quan hệ nhất quán, tách rõ bốn tầng chuyên trách: Routers (\texttt{api/v1/routers}), Schemas (\texttt{schemas}), Services (\texttt{services}) và Repositories (\texttt{repositories}).
 
 \subsection{React, Vite và Tailwind CSS}
-Phía giao diện người dùng (SPA) sử dụng \textbf{React 19.2.8} (cùng JavaScript/JSX nhằm đẩy nhanh tiến độ lắp ghép màn hình thay vì TypeScript như dự thảo ban đầu), trình đóng gói \textbf{Vite 8.3.0}, định tuyến \textbf{React Router 7.18.4}, thư viện \textbf{Tailwind CSS 3.4.19} cho giao diện nền tối hiện đại, và \textbf{Recharts 3.10.1} cho biểu đồ trực quan.
+Phía giao diện người dùng (SPA) sử dụng \textbf{React 19.2.8}~\cite{ref15} (với JavaScript/JSX nhằm đẩy nhanh tiến độ lắp ghép màn hình thay vì TypeScript như dự thảo ban đầu), trình đóng gói \textbf{Vite 8.3.0}, định tuyến \textbf{React Router 7.18.4}, thư viện \textbf{Tailwind CSS 3.4.19} cho giao diện nền tối hiện đại, và \textbf{Recharts 3.10.1} cho biểu đồ trực quan. Các mô-đun giao diện phức tạp như \texttt{ChatbotPanel} và thanh tìm kiếm \texttt{TransactionSearchBar} được chia nhỏ thành các component chuyên biệt, áp dụng kỹ thuật trì hoãn truy vấn (debounce) và hủy yêu cầu lỗi thời nhằm bảo đảm trải nghiệm mượt mà.
 
 \subsection{PostgreSQL, pgvector và cơ chế bộ đệm vector}
-\textbf{PostgreSQL} (ảnh \texttt{ankane/pgvector:v0.5.0} trên Docker) được chọn làm CSDL chính kết hợp phần mở rộng \texttt{pgvector} lưu trữ vector 768 chiều trong bảng \texttt{category\_examples}. Thay vì triển khai thêm máy chủ Redis riêng biệt làm tăng độ phức tạp vận hành, backend nạp cache ma trận embedding cơ sở từ tệp nén \texttt{base\_vectors\_<hash>.npz} vào bộ nhớ và cô lập bộ nhớ đệm phản hồi theo từng \texttt{user\_id}, giúp thời gian khởi động lại máy chủ dưới 1 giây và dễ triển khai trên một node đơn.
+\textbf{PostgreSQL} (ảnh \texttt{ankane/pgvector:v0.5.0} trên Docker)~\cite{ref14} được chọn làm CSDL chính kết hợp phần mở rộng \texttt{pgvector} lưu trữ vector 768 chiều trong bảng \texttt{category\_examples}. Thay vì triển khai thêm máy chủ Redis riêng biệt làm tăng độ phức tạp vận hành, backend nạp cache ma trận embedding cơ sở từ tệp nén \texttt{base\_vectors\_<hash>.npz} vào bộ nhớ và cô lập bộ nhớ đệm phản hồi theo từng \texttt{user\_id}, giúp thời gian khởi động lại máy chủ dưới 1 giây và dễ triển khai trên một node đơn.
 
 \subsection{Xác thực JWT và đóng gói Docker}
 Hệ thống sử dụng chuẩn \textbf{JSON Web Token (HS256)} cho \texttt{access\_token} và \texttt{refresh\_token}, băm mật khẩu một chiều bằng \texttt{bcrypt}, phân tách rõ hai vai trò \texttt{user} và \texttt{admin}. Hạ tầng phát triển và triển khai được đóng gói trong \texttt{docker-compose.yml} (PostgreSQL pgvector cổng \texttt{5434:5432} và FastAPI backend cổng \texttt{8000:8000}) cùng luồng CI tự động trên GitHub Actions kiểm tra \texttt{alembic check}, \texttt{pytest} và \texttt{vite build}.
@@ -419,17 +450,19 @@ Bảng~\ref{tab:fr} tổng hợp các nhóm yêu cầu chức năng đã hiện 
 \centering
 \caption{Bảng đặc tả tổng hợp yêu cầu chức năng (FR)}
 \label{tab:fr}
-\begin{tabular}{C{1.8cm}L{4.0cm}L{8.4cm}}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{C{1.7cm}L{3.7cm}L{8.4cm}}
 \toprule
 \textbf{Mã nhóm} & \textbf{Phân hệ} & \textbf{Chức năng chi tiết đã cài đặt} \\
 \midrule
 FR01--FR06 & Xác thực \& Hồ sơ & Đăng ký (tự tạo ví 0đ), đăng nhập JWT, làm mới token, quên/đặt lại mật khẩu qua OTP khôi phục, đổi mật khẩu, cập nhật hồ sơ \& thu nhập tháng (\texttt{monthly\_income}). \\
 FR07--FR12 & Ví \& Danh mục & Xem thông tin ví cá nhân; danh sách danh mục phân loại \texttt{expense}/\texttt{income}/\texttt{saving}; Admin thêm mới, sửa từ khóa, ẩn/hiện, gộp hai danh mục. \\
-FR13--FR22 & Giao dịch \& CSV & CRUD giao dịch, xóa mềm (\texttt{delete\_at}) và khôi phục giao dịch; lọc đa tiêu chí (khoảng ngày, danh mục, ví, loại, từ khóa, phân trang); lưu hàng loạt (\texttt{POST /transactions/bulk}); xem trước Import CSV \& Export CSV UTF-8. \\
+FR13--FR22 & Giao dịch, CSV \& Search & CRUD giao dịch, xem chi tiết theo ID (\texttt{GET /transactions/\{txn\_id\}}), xóa mềm (\texttt{delete\_at}) và hoàn tác; lọc đa tiêu chí \& tìm kiếm thời gian thực trên header (\texttt{TransactionSearchBar}); lưu hàng loạt (\texttt{POST /transactions/bulk}); Import/Export CSV UTF-8. \\
 FR23--FR28 & Ngân sách \& Tiết kiệm & Thiết lập/cập nhật hạn mức ngân sách theo danh mục chi tiêu, tự động đồng bộ \texttt{current\_amount} trong tháng; tạo mục tiêu tiết kiệm, nộp tiền (\texttt{deposit}), rút/hủy (\texttt{withdraw}), tự động chuyển trạng thái \texttt{completed}/\texttt{expired}. \\
 FR29--FR35 & Nhập thông minh NLP & Phân tích câu tiếng Việt đa giao dịch (\texttt{/nlp/parse}), trích xuất số tiền, ngày, ví, loại thu/chi/tiết kiệm, phân loại danh mục Bi-Encoder $k$-NN + NER tùy chọn, xem trước chỉnh sửa bản nháp (\texttt{NlpPreview}), lưu phản hồi cá nhân hóa (\texttt{/nlp/feedback}). \\
-FR36--FR43 & Chatbot Tài chính & Hỏi đáp đa phiên (\texttt{/chat/sessions}, \texttt{/chat/messages}), đọc ngữ cảnh đa kỳ tối đa 4 kỳ từ CSDL, tính toán kế hoạch mục tiêu tiết kiệm, từ chối ngoài phạm vi, fallback tất định khi lỗi/quá tải API. \\
-FR44--FR49 & Phân tích \& Thông báo & Dự báo chi tiêu tháng kế tiếp (FR44), cảnh báo sớm vượt ngân sách (FR45), phát hiện chi tiêu bất thường 90 ngày (FR46), insights tự động (FR47), gợi ý ngân sách 50/30/20 (FR48), thông báo chuông chống trùng theo ngày. \\
+FR36--FR43 & Chatbot Gemini Tool Use & Hỏi đáp đa phiên (\texttt{/chat/sessions}, \texttt{/chat/messages}), gợi ý câu hỏi mở đầu (\texttt{GET /chat/suggestions}), cơ chế Gemini Function Calling gọi 11 tool chỉ đọc theo JWT, liên kết sâu xác thực lưu \texttt{slots\_json}, từ chối ngoài phạm vi hai tầng, chuỗi model dự phòng và fallback tất định. \\
+FR44--FR49 & Phân tích \& Thông báo & 5 API phân tích: tổng quan (\texttt{/overview}), tóm tắt dòng tiền (\texttt{/cashflow-summary}), xu hướng 6 tháng (\texttt{/monthly-trend}), thói quen chi (\texttt{/spending-habits}), so sánh hai kỳ (\texttt{/period-comparison}); cảnh báo sớm ngân sách, bất thường 90 ngày, gợi ý 50/30/20 và chuông thông báo chống trùng theo ngày. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -437,7 +470,7 @@ FR44--FR49 & Phân tích \& Thông báo & Dự báo chi tiêu tháng kế tiếp
 \subsection{Yêu cầu phi chức năng}
 \begin{itemize}[itemsep=2pt]
   \item \textbf{Bảo mật và cô lập dữ liệu:} Mọi truy vấn giao dịch, ví, ngân sách, mục tiêu tiết kiệm, phản hồi NLP và lịch sử chat đều lọc chặt chẽ bằng \texttt{user.id} trích từ JWT; mật khẩu băm \texttt{bcrypt}; dữ liệu gửi sang Gemini không chứa email/mật khẩu/API key và kèm chỉ dẫn chống \textit{prompt injection}.
-  \item \textbf{Hiệu năng:} Thời gian mã hóa và suy luận NLP trung bình trên CPU đạt khoảng $118$ ms/câu nhờ nạp trước mô hình trong sự kiện \texttt{lifespan} của FastAPI và bộ đệm \texttt{.npz}; khởi động lại server sử dụng vector cache dưới 1 giây.
+  \item \textbf{Hiệu năng:} Thời gian mã hóa và suy luận NLP trung bình trên CPU đo qua thực nghiệm trên 908 câu đạt \textbf{$93{,}0$ ms/câu} nhờ nạp trước mô hình trong sự kiện \texttt{lifespan} của FastAPI và bộ đệm \texttt{.npz}; khởi động lại server sử dụng vector cache dưới 1 giây.
   \item \textbf{Tính toàn vẹn:} Xử lý nguyên tử số dư ví, ngân sách và đóng góp tiết kiệm trước khi commit DB; giao dịch tiết kiệm bị khóa sửa/xóa từ màn hình Giao dịch để tránh sai lệch lịch sử \texttt{goal\_contributions}.
 \end{itemize}
 
@@ -517,7 +550,9 @@ Bảng~\ref{tab:uc_specs} đặc tả tóm tắt bốn Use Case cốt lõi liên
 \centering
 \caption{Đặc tả các Use Case trọng tâm của hệ thống SmartFin}
 \label{tab:uc_specs}
-\begin{tabular}{L{3.0cm}L{2.2cm}L{9.0cm}}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{L{2.8cm}L{2.0cm}L{8.9cm}}
 \toprule
 \textbf{Tên Use Case} & \textbf{Tác nhân} & \textbf{Luồng chính \& Ngoại lệ} \\
 \midrule
@@ -525,10 +560,10 @@ UC01: Nhập giao dịch bằng NLP & Người dùng &
 \textbf{Chính:} (1) Gõ câu tiếng Việt vào \texttt{TransactionForm}; (2) Gọi \texttt{POST /api/v1/nlp/parse}; (3) Hệ thống tách vế, bóc tách tiền/ngày/ví/loại, gọi Bi-Encoder $k$-NN dự đoán danh mục; (4) Hiển thị trên \texttt{NlpPreview}; (5) Người dùng kiểm tra/chỉnh sửa, xác nhận lưu \texttt{POST /transactions/bulk} và gửi \texttt{POST /nlp/feedback}. \textbf{Ngoại lệ:} Thiếu số tiền/loại/danh mục hiện cảnh báo vàng; thiếu ngân sách cho khoản chi trả HTTP 400. \\
 UC02: Quản lý Ngân sách & Người dùng &
 \textbf{Chính:} (1) Chọn danh mục chi (\texttt{type=expense}), nhập hạn mức $>0$; (2) \texttt{POST /api/v1/budget} kiểm tra tổng không vượt \texttt{monthly\_income}; (3) Đồng bộ \texttt{current\_amount} tháng hiện tại. \textbf{Ngoại lệ:} Chọn danh mục \texttt{income}/\texttt{saving} hoặc tổng ngân sách vượt thu nhập tháng bị từ chối. \\
-UC03: Hỏi đáp Chatbot AI & Người dùng, Gemini &
-\textbf{Chính:} (1) Nhập câu hỏi tại \texttt{ChatbotPanel}; (2) \texttt{POST /api/v1/chat/messages} kiểm tra ngoài phạm vi, bóc tối đa 4 kỳ, truy vấn SQL cô lập \texttt{user\_id} và tính \texttt{advisory\_metrics}; (3) Gọi Gemini sinh câu trả lời và lưu \texttt{chat\_messages}. \textbf{Ngoại lệ:} Lỗi 503/404 chuyển \texttt{gemini-flash-lite-latest}; lỗi 429 trả về \texttt{\_fallback\_answer}. \\
+UC03: Hỏi đáp Chatbot Tool Use & Người dùng, Gemini &
+\textbf{Chính:} (1) Nhập câu hỏi tại \texttt{ChatbotPanel}; (2) \texttt{chat\_api} $\rightarrow$ \texttt{ChatService} kiểm tra ngoài phạm vi (\texttt{\_is\_out\_of\_scope}); (3) Chạy vòng lặp Function Calling tối đa 4 lượt gọi trong 11 tool chỉ đọc cô lập \texttt{user\_id}; (4) Sinh liên kết sâu trong \texttt{slots\_json} và lưu DB qua \texttt{chat\_repo}. \textbf{Ngoại lệ:} Lỗi 503/404/429 chuyển chuỗi model dự phòng hoặc \texttt{\_fallback\_answer()}. \\
 UC04: Phân tích thông minh & Người dùng &
-\textbf{Chính:} Mở trang \texttt{Analytics.jsx} gọi \texttt{GET /api/v1/analytics/overview?sync\_notifications=true} để nhận cảnh báo sớm ngân sách, chi tiêu bất thường 90 ngày, insights, dự báo tháng tới, gợi ý 50/30/20 và đẩy thông báo mới trong ngày. \\
+\textbf{Chính:} Mở trang \texttt{Analytics.jsx} gọi \texttt{GET /api/v1/analytics/overview?sync\_notifications=true} và các endpoint dòng tiền/xu hướng/thói quen/so sánh kỳ để nhận cảnh báo sớm ngân sách, bất thường 90 ngày, insights, dự báo, gợi ý 50/30/20 và đẩy thông báo mới trong ngày. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -592,41 +627,41 @@ Hình~\ref{fig:activity_nlp} trình bày luồng hoạt động chi tiết của
 \end{figure}
 
 \subsection{Sơ đồ tuần tự (Sequence Diagram)}
-Hình~\ref{fig:seq_chat} mô tả tương tác tuần tự của Trợ lý ảo Chatbot nhằm bảo đảm tính cô lập dữ liệu và khả năng phục hồi sự cố API; Hình~\ref{fig:seq_budget} mô tả luồng đồng bộ giao dịch -- ngân sách -- cảnh báo sớm.
+Hình~\ref{fig:seq_chat} mô tả tương tác tuần tự đa vòng theo kiến trúc 3 tầng và cơ chế Gemini Function Calling của Trợ lý ảo Chatbot; Hình~\ref{fig:seq_budget} mô tả luồng đồng bộ giao dịch -- ngân sách -- cảnh báo sớm.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
-  scale=0.85, transform shape,
-  obj/.style={draw=sfblue, fill=sfbg, rounded corners=3pt, minimum width=2.2cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center},
+  scale=0.82, transform shape,
+  obj/.style={draw=sfblue, fill=sfbg, rounded corners=3pt, minimum width=2.25cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center},
   msg/.style={->, >=stealth, thick, sfslate},
   ret/.style={->, >=stealth, dashed, sfslate!70},
   lbl/.style={font=\tiny, fill=white, inner sep=1pt}
 ]
   \node[obj] (ui) at (0,0) {ChatbotPanel};
-  \node[obj] (api) at (3.6,0) {chat\_api};
-  \node[obj] (svc) at (7.4,0) {chat/service};
-  \node[obj] (db) at (11.0,0) {PostgreSQL};
+  \node[obj] (svc) at (3.6,0) {ChatService / Repo};
+  \node[obj] (ai) at (7.3,0) {ai/chat/service};
+  \node[obj] (tools) at (11.0,0) {11 Tools + DB};
   \node[obj] (gem) at (14.4,0) {Gemini API};
 
-  \foreach \x in {0, 3.6, 7.4, 11.0, 14.4} {
-    \draw[dashed, gray] (\x, -0.35) -- (\x, -8.3);
+  \foreach \x in {0, 3.6, 7.3, 11.0, 14.4} {
+    \draw[dashed, gray] (\x, -0.35) -- (\x, -9.2);
   }
 
   \draw[msg] (0,-1.0) -- node[lbl,above]{POST /chat/messages (JWT)} (3.6,-1.0);
-  \draw[msg] (3.6,-1.7) -- node[lbl,above]{Kiểm tra session, lấy 8 msg} (11.0,-1.7);
-  \draw[msg] (3.6,-2.4) -- node[lbl,above]{financial\_context(db, user\_id, q)} (7.4,-2.4);
-  \draw[msg] (7.4,-3.1) -- node[lbl,above]{\_periods(): tách tối đa 4 kỳ} (7.45,-3.1);
-  \draw[msg] (7.4,-3.7) -- node[lbl,above]{SQL SUM/Query WHERE user\_id=...} (11.0,-3.7);
-  \draw[ret] (11.0,-4.3) -- node[lbl,above]{JSON thu/chi, ví, budget, goals} (7.4,-4.3);
-  \draw[ret] (7.4,-4.9) -- node[lbl,above]{facts + advisory\_metrics} (3.6,-4.9);
-  \draw[msg] (3.6,-5.5) -- node[lbl,above]{generate\_answer(q, facts, history)} (7.4,-5.5);
-  \draw[msg] (7.4,-6.2) -- node[lbl,above]{HTTPS POST generateContent} (14.4,-6.2);
-  \draw[ret] (14.4,-6.9) -- node[lbl,above]{Text answer (hoặc 429 $\rightarrow$ fallback)} (7.4,-6.9);
-  \draw[msg] (3.6,-7.5) -- node[lbl,above]{INSERT chat\_sessions, chat\_messages} (11.0,-7.5);
-  \draw[ret] (3.6,-8.0) -- node[lbl,above]{200 OK \{session\_id, message\}} (0,-8.0);
+  \draw[msg] (3.6,-1.7) -- node[lbl,above]{get\_recent\_history(8) + financial\_context()} (11.0,-1.7);
+  \draw[msg] (3.6,-2.4) -- node[lbl,above]{generate\_answer(q, facts, history, db, uid)} (7.3,-2.4);
+  \draw[msg] (7.3,-3.0) -- node[lbl,above]{\_is\_out\_of\_scope(q) [chặn ngoài lề]} (7.35,-3.0);
+  \draw[msg] (7.3,-3.7) -- node[lbl,above]{HTTPS generateContent + 11 declarations} (14.4,-3.7);
+  \draw[ret] (14.4,-4.4) -- node[lbl,above]{functionCall (kèm thoughtSignature)} (7.3,-4.4);
+  \draw[msg] (7.3,-5.1) -- node[lbl,above]{execute\_tool(db, uid, name, args)} (11.0,-5.1);
+  \draw[ret] (11.0,-5.8) -- node[lbl,above]{JSON số liệu chỉ đọc (lặp $\le 4$ vòng)} (7.3,-5.8);
+  \draw[msg] (7.3,-6.5) -- node[lbl,above]{functionResponse $\rightarrow$ tổng hợp câu trả lời} (14.4,-6.5);
+  \draw[ret] (14.4,-7.2) -- node[lbl,above]{Markdown answer (hoặc fallback chain)} (7.3,-7.2);
+  \draw[msg] (7.3,-7.9) -- node[lbl,above]{extract\_reply\_metadata() $\rightarrow$ chat\_repo.add\_turn()} (3.6,-7.9);
+  \draw[ret] (3.6,-8.7) -- node[lbl,above]{200 OK \{session\_id, content, links\}} (0,-8.7);
 \end{tikzpicture}
-\caption{Sơ đồ tuần tự luồng hỏi đáp Trợ lý ảo Chatbot Gemini}
+\caption{Sơ đồ tuần tự luồng hỏi đáp Trợ lý ảo Chatbot theo cơ chế Function Calling}
 \label{fig:seq_chat}
 \end{figure}
 
@@ -667,18 +702,18 @@ Hình~\ref{fig:seq_chat} mô tả tương tác tuần tự của Trợ lý ảo 
 \section{Thiết kế dữ liệu}
 
 \subsection{Sơ đồ lớp (Class Diagram)}
-Hình~\ref{fig:class_diag} minh họa cấu trúc các lớp dịch vụ nghiệp vụ, mô-đun AI và mối liên kết tới các thực thể ORM trong backend SmartFin.
+Hình~\ref{fig:class_diag} minh họa cấu trúc các lớp dịch vụ nghiệp vụ, mô-đun AI và mối liên kết tới tầng Repository và các thực thể ORM trong backend SmartFin.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
-  scale=0.80, transform shape,
+  scale=0.76, transform shape,
   cls/.style={rectangle split, rectangle split parts=2, draw=sfblue!80, fill=white, rounded corners=3pt, text width=4.6cm, font=\scriptsize, align=left},
-  clsai/.style={rectangle split, rectangle split parts=2, draw=sfemerald!85, fill=sfemerald!4, rounded corners=3pt, text width=4.8cm, font=\scriptsize, align=left},
+  clsai/.style={rectangle split, rectangle split parts=2, draw=sfemerald!85, fill=sfemerald!4, rounded corners=3pt, text width=4.9cm, font=\scriptsize, align=left},
   dep/.style={->, >=stealth, dashed, sfslate!70},
   assoc/.style={->, >=stealth, thick, sfblue!70}
 ]
-  \node[cls] (tsvc) at (-5.2, 3.0) {
+  \node[cls] (tsvc) at (-5.3, 3.0) {
     \textbf{TransactionService}
     \nodepart{second}
     \texttt{+ create\_transaction(db, uid, data)}\\
@@ -688,7 +723,7 @@ Hình~\ref{fig:class_diag} minh họa cấu trúc các lớp dịch vụ nghiệ
     \texttt{+ export\_transactions\_csv(...)}
   };
 
-  \node[cls] (bsvc) at (-5.2, -0.5) {
+  \node[cls] (bsvc) at (-5.3, -0.6) {
     \textbf{BudgetService}
     \nodepart{second}
     \texttt{+ find\_matching\_budget(db, uid, cid)}\\
@@ -696,7 +731,7 @@ Hình~\ref{fig:class_diag} minh họa cấu trúc các lớp dịch vụ nghiệ
     \texttt{+ get\_budgets\_with\_progress(...)}
   };
 
-  \node[cls] (ssvc) at (-5.2, -3.7) {
+  \node[cls] (ssvc) at (-5.3, -3.9) {
     \textbf{SavingService}
     \nodepart{second}
     \texttt{+ create\_goal(uid, data)}\\
@@ -714,26 +749,26 @@ Hình~\ref{fig:class_diag} minh họa cấu trúc các lớp dịch vụ nghiệ
     \texttt{+ invalidate\_user(uid): void}
   };
 
-  \node[clsai] (asvc) at (0.6, -0.5) {
-    \textbf{AnalyticsService}
+  \node[clsai] (asvc) at (0.6, -0.6) {
+    \textbf{AnalyticsService (Facade)}
     \nodepart{second}
-    \texttt{+ evaluate\_single\_budget(...)}\\
-    \texttt{+ notify\_for\_budget(db, uid, budget)}\\
     \texttt{+ get\_smart\_analysis(db, uid, sync)}\\
-    \texttt{- \_build\_expense\_forecast(...)}\\
-    \texttt{- \_build\_50\_30\_20\_suggestion(...)}
+    \texttt{+ get\_cashflow\_summary(...)}\\
+    \texttt{+ get\_monthly\_trend(db, uid, m)}\\
+    \texttt{+ get\_spending\_habits(...)}\\
+    \texttt{+ compare\_periods(...)}
   };
 
-  \node[clsai] (chat) at (0.6, -4.0) {
-    \textbf{ChatAIService (module)}
+  \node[clsai] (chat) at (0.6, -4.3) {
+    \textbf{ChatService \& ai/chat/*}
     \nodepart{second}
-    \texttt{+ \_periods(question, now)}\\
-    \texttt{+ financial\_context(db, uid, q)}\\
-    \texttt{+ \_build\_advisory\_metrics(...)}\\
-    \texttt{+ generate\_answer(q, facts, hist)}
+    \texttt{+ send\_message(db, uid, req)}\\
+    \texttt{+ generate\_answer(q, facts, hist, db)}\\
+    \texttt{+ execute\_tool(db, uid, name, args)}\\
+    \texttt{+ extract\_reply\_metadata(trace, q)}
   };
 
-  \node[cls, draw=sfpurple, fill=sfpurple!4, text width=3.9cm] (orm) at (6.2, -0.4) {
+  \node[cls, draw=sfpurple, fill=sfpurple!4, text width=3.9cm] (orm) at (6.3, -0.5) {
     \textbf{ORM Domain (12 bảng)}
     \nodepart{second}
     \texttt{User, Wallet, Category,}\\
@@ -746,6 +781,7 @@ Hình~\ref{fig:class_diag} minh họa cấu trúc các lớp dịch vụ nghiệ
 
   \draw[assoc] (tsvc) -- (bsvc);
   \draw[assoc] (tsvc.east) -- (asvc.west);
+  \draw[assoc] (chat.north) -- (asvc.south);
   \draw[dep] (tsvc.south east) -- (orm.north west);
   \draw[dep] (ssvc.east) -- (orm.south west);
   \draw[dep] (clf.east) -- (orm.north west);
@@ -880,7 +916,9 @@ Hình~\ref{fig:erd} trình bày đầy đủ mô hình thực thể -- liên k�
 \subsection{Từ điển dữ liệu}
 Bảng~\ref{tab:dict} liệt kê từ điển dữ liệu tóm tắt cho cả 12 bảng trong cơ sở dữ liệu SmartFin.
 
-\begin{longtable}{L{3.0cm}L{3.2cm}L{2.8cm}L{5.2cm}}
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{L{2.8cm}L{3.1cm}L{2.6cm}L{5.1cm}}
 \caption{Từ điển dữ liệu 12 bảng của hệ thống SmartFin} \label{tab:dict} \\
 \toprule
 \textbf{Bảng} & \textbf{Cột chính} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc \& Mô tả} \\
@@ -905,18 +943,19 @@ Bảng~\ref{tab:dict} liệt kê từ điển dữ liệu tóm tắt cho cả 12
 \texttt{nlp\_feedback} & \texttt{id}, \texttt{user\_id}, \texttt{transaction\_id}, \texttt{raw\_text}, \texttt{predicted\_json}, \texttt{corrected\_json} & \texttt{BIGINT}, \texttt{TEXT}, \texttt{JSONB} & Lưu phản hồi sửa nhãn danh mục cô lập theo \texttt{user\_id}. \\
 \texttt{notifications} & \texttt{id}, \texttt{user\_id}, \texttt{type}, \texttt{title}, \texttt{content}, \texttt{is\_read}, \texttt{created\_at} & \texttt{BIGINT}, \texttt{VARCHAR(50)}, \texttt{TEXT}, \texttt{BOOLEAN} & Thông báo cảnh báo ngân sách và chi tiêu bất thường. \\
 \texttt{chat\_sessions} & \texttt{id}, \texttt{user\_id}, \texttt{title}, \texttt{created\_at} & \texttt{BIGINT}, \texttt{VARCHAR(255)}, \texttt{TIMESTAMPTZ} & Quản lý nhiều cuộc trò chuyện theo tài khoản. \\
-\texttt{chat\_messages} & \texttt{id}, \texttt{session\_id}, \texttt{role}, \texttt{content}, \texttt{intent}, \texttt{slots\_json}, \texttt{created\_at} & \texttt{BIGINT}, \texttt{VARCHAR(50)}, \texttt{TEXT}, \texttt{JSONB} & Tin nhắn \texttt{user}/\texttt{model} thuộc phiên chat, xóa dây chuyền theo session. \\
+\texttt{chat\_messages} & \texttt{id}, \texttt{session\_id}, \texttt{role}, \texttt{content}, \texttt{intent}, \texttt{slots\_json}, \texttt{created\_at} & \texttt{BIGINT}, \texttt{VARCHAR(50)}, \texttt{TEXT}, \texttt{JSONB} & Tin nhắn \texttt{user}/\texttt{model} thuộc phiên chat, lưu danh sách deep-link xác thực ở \texttt{slots\_json}, xóa dây chuyền theo session. \\
 \texttt{category\_examples} & \texttt{id}, \texttt{user\_id}, \texttt{category\_id}, \texttt{text}, \texttt{embedding}, \texttt{source} & \texttt{BIGINT}, \texttt{TEXT}, \texttt{vector(768)} & Bảng pgvector lưu câu mẫu và vector 768 chiều cho mở rộng truy vấn tương đồng. \\
 \end{longtable}
+}
 
 \section{Thiết kế kiến trúc và giao diện lập trình ứng dụng (API)}
 
-Hình~\ref{fig:arch_3tier} minh họa kiến trúc 3 tầng của SmartFin, và Bảng~\ref{tab:api_routes} tổng hợp toàn bộ nhóm API hiện hữu dưới tiền tố \texttt{/api/v1}.
+Hình~\ref{fig:arch_3tier} minh họa kiến trúc 3 tầng của SmartFin, và Bảng~\ref{tab:api_routes} tổng hợp đầy đủ \textbf{51 endpoints} trên 12 nhóm router backend dưới tiền tố \texttt{/api/v1}.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
-  scale=0.84, transform shape,
+  scale=0.80, transform shape,
   box/.style={draw=sfslate, rounded corners=5pt, fill=white, minimum width=3.5cm, minimum height=0.85cm, font=\scriptsize, align=center},
   layer/.style={rounded corners=8pt, draw=sfblue!60, fill=sfbg, inner sep=8pt},
   arr/.style={<->, >=stealth, thick, sfblue}
@@ -924,23 +963,23 @@ Hình~\ref{fig:arch_3tier} minh họa kiến trúc 3 tầng của SmartFin, và 
   % Presentation Layer
   \draw[layer] (-7.2, 3.6) rectangle (7.2, 5.5);
   \node[font=\small\bfseries, sfblue] at (-4.9, 5.1) {TẦNG TRÌNH DIỄN (React 19 + Vite 8 + Tailwind)};
-  \node[box] (fe1) at (-4.5, 4.3) {Dashboard \& NLP Preview};
-  \node[box] (fe2) at (0, 4.3) {Giao dịch, Ví, Ngân sách, Tiết kiệm};
-  \node[box] (fe3) at (4.5, 4.3) {Analytics.jsx, Chatbot \& Admin};
+  \node[box] (fe1) at (-4.5, 4.3) {Dashboard, NLP Preview\\\& \texttt{TransactionSearchBar}};
+  \node[box] (fe2) at (0, 4.3) {Giao dịch, Ví, Ngân sách,\\Mục tiêu tiết kiệm};
+  \node[box] (fe3) at (4.5, 4.3) {Analytics.jsx, Modular Chatbot\\(\texttt{ChatbotPanel/*}) \& Admin};
 
   % Application Layer
   \draw[layer, draw=sfemerald!70, fill=sfemerald!5] (-7.2, 0.1) rectangle (7.2, 2.8);
-  \node[font=\small\bfseries, sfemerald] at (-4.5, 2.4) {TẦNG ỨNG DỤNG \& AI (FastAPI + SQLAlchemy)};
-  \node[box] (be1) at (-4.6, 1.45) {Routers (\texttt{/api/v1/*})\\\& JWT Auth / RBAC};
-  \node[box] (be2) at (-0.2, 1.45) {Core Services (Transaction,\\Budget, Saving, Notification)};
-  \node[box, draw=sfemerald, fill=white] (be3) at (4.5, 1.45) {AI Modules: NLP Parser,\\Bi-Encoder $k$-NN, Chat, Analytics};
+  \node[font=\small\bfseries, sfemerald] at (-4.2, 2.4) {TẦNG ỨNG DỤNG \& AI (FastAPI --- 51 Endpoints)};
+  \node[box] (be1) at (-4.6, 1.45) {Routers \& Schemas\\(\texttt{/api/v1/*}, JWT/RBAC)};
+  \node[box] (be2) at (-0.2, 1.45) {Services \& Repositories\\(Transaction, Budget, ChatService)};
+  \node[box, draw=sfemerald, fill=white] (be3) at (4.5, 1.45) {AI Modules: NLP, Bi-Encoder $k$-NN,\\11 Chat Tools, Analytics (5 API)};
 
   % Data Layer
   \draw[layer, draw=sfpurple!70, fill=sfpurple!5] (-7.2, -2.7) rectangle (7.2, -0.7);
   \node[font=\small\bfseries, sfpurple] at (-4.8, -1.1) {TẦNG DỮ LIỆU \& MÔ HÌNH NGOÀI};
   \node[box] (da1) at (-4.5, -1.9) {PostgreSQL + pgvector\\(12 bảng nghiệp vụ)};
   \node[box] (da2) at (0, -1.9) {Local AI Models (\texttt{.npz} cache,\\VnCoreNLP, Bi-Encoder, PhoNLP)};
-  \node[box] (da3) at (4.5, -1.9) {Google Gemini REST API\\(\texttt{flash / flash-lite})};
+  \node[box] (da3) at (4.5, -1.9) {Google Gemini REST (\texttt{v1beta})\\\texttt{3.5 / 3.1 / flash-lite}};
 
   \draw[arr] (fe1) -- (be1);
   \draw[arr] (fe2) -- (be2);
@@ -956,30 +995,70 @@ Hình~\ref{fig:arch_3tier} minh họa kiến trúc 3 tầng của SmartFin, và 
 
 \begin{table}[H]
 \centering
-\caption{Tổng hợp các nhóm API Backend (\texttt{/api/v1})}
+\caption{Tổng hợp các nhóm API Backend (\texttt{/api/v1}, 51 endpoints)}
 \label{tab:api_routes}
-\begin{tabular}{L{2.8cm}L{6.2cm}L{5.2cm}}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{L{2.6cm}L{6.1cm}L{5.0cm}}
 \toprule
 \textbf{Nhóm Router} & \textbf{Đường dẫn chính} & \textbf{Chức năng} \\
 \midrule
-\texttt{auth\_api}, \texttt{user\_api} & \texttt{POST /auth/\{register,login\}}, \texttt{/auth/\{forgot,reset,change\}-password}, \texttt{GET/PUT /users/me, update-profile} & Xác thực JWT, khôi phục OTP, quản lý thông tin cá nhân \& \texttt{monthly\_income}. \\
-\texttt{wallet\_api}, \texttt{categories} & \texttt{GET /wallets/me}, \texttt{GET /categories}, \texttt{POST/PATCH /categories}, \texttt{POST /categories/\{id\}/merge} & Xem ví chính; lấy danh mục hiển thị; Admin tạo, sửa, ẩn/hiện và gộp danh mục. \\
-\texttt{transaction\_api} & \texttt{GET/POST /transactions}, \texttt{PUT/DELETE /transactions/\{id\}}, \texttt{/restore}, \texttt{POST /bulk}, \texttt{/import}, \texttt{GET /export} & CRUD, xóa mềm, hoàn tác, lưu hàng loạt từ NLP, xem trước Import \& xuất CSV. \\
-\texttt{budget}, \texttt{saving\_api} & \texttt{GET/POST /budget}, \texttt{GET/POST /savings}, \texttt{PUT /savings/\{id\}}, \texttt{POST /\{id\}/deposit}, \texttt{/withdraw} & Thiết lập ngân sách tháng; quản lý mục tiêu tiết kiệm, nạp tiền \& rút/hủy. \\
-\texttt{nlp\_api} & \texttt{POST /nlp/parse}, \texttt{GET /nlp/options}, \texttt{POST /nlp/feedback} & Phân tích câu tiếng Việt sinh bản nháp; trả tùy chọn; lưu phản hồi cá nhân. \\
-\texttt{chat\_api} & \texttt{GET /chat/sessions}, \texttt{/sessions/\{id\}/messages}, \texttt{DELETE /sessions/\{id\}}, \texttt{POST /chat/messages} & Hỏi đáp Chatbot theo phiên, khôi phục lịch sử và xóa cuộc trò chuyện. \\
-\texttt{analytics\_api}, \texttt{notification\_api} & \texttt{GET /analytics/overview}, \texttt{GET /notifications}, \texttt{/unread-count}, \texttt{PATCH /read-all, /\{id\}/read} & Tổng hợp phân tích FR44--FR48; đồng bộ \& đánh dấu đã đọc thông báo. \\
-\texttt{admin\_api} & \texttt{GET /admin/users}, \texttt{GET /transactions/admin/all}, \texttt{DELETE /transactions/admin/\{id\}} & Giám sát người dùng và giao dịch ở giao diện Quản trị. \\
+\texttt{auth\_api}, \texttt{user\_api} & \texttt{POST /auth/\{register,login\}}, \texttt{/auth/\{forgot,reset,change\}-password}, \texttt{GET /auth/me}, \texttt{GET/PUT /users/me, update-profile} & Xác thực JWT, khôi phục OTP, quản lý thông tin cá nhân \& \texttt{monthly\_income} (8 endpoints). \\
+\texttt{wallet\_api}, \texttt{categories} & \texttt{GET /wallets/me}, \texttt{GET/POST /categories}, \texttt{GET /categories/admin/all}, \texttt{PATCH /categories/\{id\}}, \texttt{POST /categories/\{id\}/merge} & Xem ví chính; lấy danh mục hiển thị; Admin tạo, sửa, ẩn/hiện và gộp danh mục (6 endpoints). \\
+\texttt{transaction\_api} & \texttt{GET/POST /transactions}, \texttt{GET/PUT/DELETE /transactions/\{txn\_id\}}, \texttt{/restore}, \texttt{POST /bulk}, \texttt{/import}, \texttt{GET /export} & CRUD, tìm kiếm thời gian thực theo từ khóa/số tiền/danh mục, xóa mềm, hoàn tác, lưu hàng loạt, Import \& Export CSV (9 endpoints user + 2 admin). \\
+\texttt{budget}, \texttt{saving\_api} & \texttt{GET/POST /budget}, \texttt{GET/POST /savings}, \texttt{GET/PUT /savings/\{id\}}, \texttt{POST /\{id\}/deposit}, \texttt{/withdraw} & Thiết lập ngân sách tháng; quản lý mục tiêu tiết kiệm, nạp tiền \& rút/hủy (8 endpoints). \\
+\texttt{nlp\_api} & \texttt{POST /nlp/parse}, \texttt{GET /nlp/options}, \texttt{POST /nlp/feedback} & Phân tích câu tiếng Việt sinh bản nháp; trả tùy chọn; lưu phản hồi cá nhân (3 endpoints). \\
+\texttt{chat\_api} & \texttt{GET /chat/suggestions}, \texttt{GET /chat/sessions}, \texttt{/sessions/\{id\}/messages}, \texttt{DELETE /sessions/\{id\}}, \texttt{POST /chat/messages} & Gợi ý câu hỏi mở đầu; hỏi đáp Chatbot Function Calling theo phiên, khôi phục lịch sử \& links, xóa phiên chat (5 endpoints). \\
+\texttt{analytics\_api} & \texttt{GET /analytics/overview}, \texttt{/cashflow-summary}, \texttt{/monthly-trend}, \texttt{/spending-habits}, \texttt{/period-comparison} & Tổng hợp phân tích FR44--FR48; cung cấp dữ liệu dòng tiền, xu hướng, thói quen \& so sánh kỳ (5 endpoints). \\
+\texttt{notification\_api}, \texttt{admin\_api} & \texttt{GET /notifications}, \texttt{/unread-count}, \texttt{PATCH /read-all, /\{id\}/read}, \texttt{GET /admin/users} & Đồng bộ \& đánh dấu đã đọc thông báo; giám sát tài khoản Quản trị (5 endpoints). \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Thiết kế giao diện người dùng}
-Giao diện người dùng (\texttt{frontend/src/pages/}) áp dụng bảng màu tối hiện đại (\texttt{\#11141d}, \texttt{\#181b26}) tăng độ tương phản số liệu tài chính, tổ chức rõ hai luồng điều hướng được bảo vệ bởi \texttt{ProtectedRoute}:
+Giao diện người dùng (\texttt{frontend/src/pages/}) áp dụng bảng màu tối đồng bộ (\texttt{\#0B1020}, \texttt{\#131A2E}, điểm nhấn indigo--xanh \texttt{\#3B82F6}--\texttt{\#6366F1}) giúp tăng độ tương phản số liệu tài chính, tổ chức rõ hai luồng điều hướng được bảo vệ bởi \texttt{ProtectedRoute}:
 \begin{itemize}[itemsep=2pt]
-  \item \textbf{Phân hệ Khách hàng (\texttt{role=user}):} Gồm \texttt{Dashboard.jsx} (tích hợp thanh \textit{Nhập thông minh} \texttt{TransactionForm} + khung kiểm tra bản nháp \texttt{NlpPreview}, \texttt{OverviewCards}, danh sách giao dịch gần đây), \texttt{Transactions.jsx} (lọc, xem chi tiết, sửa/xóa kèm hộp thoại xác nhận, import/export CSV), \texttt{Wallets.jsx}, \texttt{Budgets.jsx} (cài đặt hạn mức theo từng danh mục chi, thanh tiến độ vượt mức), \texttt{Savings.jsx} \& \texttt{SavingDetail.jsx}, \texttt{Analytics.jsx} (bảng tổng hợp FR44--FR48), \texttt{Profile.jsx}, cùng nút mở \texttt{ChatbotPanel.jsx} nổi trên mọi trang thuộc \texttt{MainLayout}.
+  \item \textbf{Thanh điều hướng \& Tìm kiếm thời gian thực (\texttt{Header.jsx}, \texttt{TransactionSearchBar.jsx}):} Cho phép người dùng gõ từ khóa ở mọi trang và xem tức thì danh sách giao dịch khớp theo ghi chú (\texttt{note}), câu nhập gốc NLP (\texttt{raw\_text}), tên danh mục hoặc số tiền. Thành phần áp dụng trì hoãn nhập liệu \textit{debounce} $200$ ms, bộ đếm tuần tự (\texttt{reqSeqRef}) loại bỏ phản hồi mạng đến muộn khi gõ nhanh, hỗ trợ phím mũi tên \texttt{ArrowUp}/\texttt{ArrowDown}/\texttt{Enter}/\texttt{Escape}, nhấn vào từng kết quả để mở thẳng \texttt{/transactions?txn\_id=...} hoặc nhấn \textit{Enter} mở \texttt{/transactions?q=...}.
+  \item \textbf{Phân hệ Khách hàng (\texttt{role=user}):} Gồm \texttt{Dashboard.jsx} (thanh \textit{Nhập thông minh} \texttt{TransactionForm} + khung kiểm tra bản nháp \texttt{NlpPreview}, \texttt{OverviewCards}, danh sách giao dịch gần đây), \texttt{Transactions.jsx} (lọc đa tiêu chí, hỗ trợ tự động làm nổi bật dòng và mở ngay hộp thoại chi tiết \texttt{TransactionDetailModal} khi nhận tham số \texttt{txn\_id} qua \texttt{GET /transactions/\{txn\_id\}}, sửa/xóa kèm hộp thoại xác nhận, import/export CSV), \texttt{Wallets.jsx}, \texttt{Budgets.jsx}, \texttt{Savings.jsx} \& \texttt{SavingDetail.jsx}, \texttt{Analytics.jsx} (bảng tổng hợp FR44--FR48), \texttt{Profile.jsx}, cùng cửa sổ \texttt{ChatbotPanel.jsx} nổi trên mọi trang thuộc \texttt{MainLayout}. Mô-đun \texttt{ChatbotPanel} được tách gọn thành bốn component (\texttt{ChatbotPanel.jsx}, \texttt{ChatFolderDrawer.jsx} dạng ngăn kéo danh sách cuộc hội thoại, \texttt{ChatMessageItem.jsx} hiển thị bong bóng tin nhắn kèm các thẻ liên kết sâu tới giao dịch/mục tiêu cụ thể, và \texttt{ChatMarkdown.jsx} phân tích cú pháp Markdown đậm/nghiêng/danh sách thay thế triệt để ký tự thô \texttt{**}); các nút gợi ý câu hỏi lấy từ \texttt{GET /chat/suggestions} chỉ hiển thị khi phiên trò chuyện còn trống.
   \item \textbf{Phân hệ Quản trị (\texttt{role=admin}):} Gồm \texttt{Customers.jsx}, \texttt{AdminTransactions.jsx} và \texttt{AdminCategories.jsx} (thêm/sửa/ẩn/gộp danh mục chuẩn hóa).
 \end{itemize}
+
+Các màn hình giao diện thực tế tương ứng của hệ thống được minh họa từ Hình~\ref{fig:ui_dashboard_nlp} đến Hình~\ref{fig:ui_analytics}.
+
+\begin{figure}[H]
+\centering
+\smartfinscreenshot{ui_dashboard_nlp_preview.png}{Giao diện Trang chủ \texttt{Dashboard.jsx} hiển thị ô Nhập thông minh và bản nháp phân tích \texttt{NlpPreview} (gõ câu đa giao dịch $\rightarrow$ bấm \textit{Xem trước}).}
+\caption{Giao diện Trang chủ và khung xem trước bản nháp nhập giao dịch thông minh NLP}
+\label{fig:ui_dashboard_nlp}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\smartfinscreenshot{ui_header_realtime_search.png}{Thanh tìm kiếm thời gian thực \texttt{TransactionSearchBar} trên Header đang gõ từ khóa và thả danh sách giao dịch tương ứng.}
+\caption{Giao diện thanh tìm kiếm giao dịch thời gian thực trên thanh điều hướng}
+\label{fig:ui_header_search}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\smartfinscreenshot{ui_transactions_detail.png}{Trang \texttt{Transactions.jsx} mở hộp thoại chi tiết giao dịch \texttt{TransactionDetailModal} khi điều hướng từ tham số \texttt{?txn\_id=}.}
+\caption{Giao diện danh sách giao dịch và hộp thoại chi tiết khi điều hướng qua liên kết sâu}
+\label{fig:ui_transactions_detail}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\smartfinscreenshot{ui_chatbot_function_calling.png}{Widget Trợ lý ảo \texttt{ChatbotPanel.jsx} (nền tối đồng bộ) hiển thị câu trả lời Markdown, các thẻ deep-link giao dịch và ngăn kéo lịch sử \texttt{ChatFolderDrawer}.}
+\caption{Giao diện Trợ lý ảo Chatbot SmartFin với câu trả lời Markdown và thẻ liên kết sâu}
+\label{fig:ui_chatbot_ui}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\smartfinscreenshot{ui_analytics_overview.png}{Trang \texttt{Analytics.jsx} hiển thị năm nhóm phân tích FR44--FR48 (cảnh báo ngân sách, bất thường 90 ngày, insights, dự báo tháng tới, gợi ý 50/30/20).}
+\caption{Giao diện trang Phân tích tài chính thông minh (\texttt{Analytics.jsx})}
+\label{fig:ui_analytics}
+\end{figure}
 
 % ==============================================================================
 % CHƯƠNG 4: XÂY DỰNG CÁC MÔ-ĐUN TRÍ TUỆ NHÂN TẠO
@@ -1003,7 +1082,7 @@ Bài toán tiếp nhận ghi chép tài chính đời thường tiếng Việt �
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
-  scale=0.82, transform shape,
+  scale=0.78, transform shape,
   blk/.style={rectangle, rounded corners=5pt, draw=sfblue, fill=white, text width=3.1cm, minimum height=1.0cm, font=\scriptsize, align=center},
   aiblk/.style={rectangle, rounded corners=5pt, draw=sfemerald, fill=sfemerald!8, text width=3.3cm, minimum height=1.0cm, font=\scriptsize, align=center},
   arr/.style={->, >=stealth, thick, sfslate}
@@ -1042,7 +1121,9 @@ Dữ liệu phục vụ huấn luyện và đánh giá mô hình phân loại da
 \centering
 \caption{Phân bố dữ liệu thực nghiệm \texttt{ml/data/runs/run1} (3.030 mẫu, 16 lớp)}
 \label{tab:dataset_split}
-\begin{tabular}{L{4.2cm}C{2.4cm}C{2.4cm}C{2.4cm}C{2.2cm}}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{L{4.0cm}C{2.1cm}C{2.3cm}C{2.1cm}C{2.2cm}}
 \toprule
 \textbf{Nhóm danh mục} & \textbf{Train} & \textbf{Validation} & \textbf{Test} & \textbf{Tổng} \\
 \midrule
@@ -1121,20 +1202,22 @@ Nhằm khắc phục giới hạn của mô hình dùng chung trước thói que
 \end{figure}
 
 \subsection{Kết quả thực nghiệm và phân tích lỗi}
-Nhóm thực hiện huấn luyện fine-tuning Bi-Encoder trên máy tính trang bị GPU \textbf{NVIDIA GeForce RTX 4060} (\texttt{batch\_sampler = GROUP\_BY\_LABEL}, \texttt{BatchHardTripletLoss} với \texttt{margin=0.2}, \texttt{lr=2e-5}) và đối chiếu hoàn toàn trên cùng bộ tách \texttt{ml/data/runs/run1} ($n_{\mathrm{val}}=454$, $n_{\mathrm{test}}=454$). Kết quả tổng hợp được trình bày ở Bảng~\ref{tab:ml_results} và minh họa trực quan tại Hình~\ref{fig:ml_chart}.
+Nhóm thực hiện huấn luyện fine-tuning Bi-Encoder trên máy tính trang bị GPU \textbf{NVIDIA GeForce RTX 4060} (\texttt{batch\_sampler = GROUP\_BY\_LABEL}, \texttt{BatchHardTripletLoss} với \texttt{margin=0.2}, \texttt{lr=2e-5}) và thực hiện kiểm chứng lặp lại trên cùng bộ tách \texttt{ml/data/runs/run1} ($n_{\mathrm{val}}=454$, $n_{\mathrm{test}}=454$) cùng đánh giá nhận dạng thực thể trên \texttt{ml/data/ner\_test.csv}. Kết quả định lượng được tổng hợp ở Bảng~\ref{tab:ml_results}, minh họa trực quan bằng biểu đồ thực nghiệm tại Hình~\ref{fig:ml_chart}, biểu đồ điểm F1 từng lớp tại Hình~\ref{fig:ml_per_class}, ma trận nhầm lẫn trên tập Test tại Hình~\ref{fig:ml_confusion}, và chứng minh qua ảnh chụp log chạy thực tế ở Hình~\ref{fig:log_nlp_eval_biencoder} và Hình~\ref{fig:log_nlp_eval_tfidf}.
 
 \begin{table}[H]
 \centering
 \caption{Kết quả đánh giá định lượng các mô hình phân loại danh mục trên tập \texttt{run1}}
 \label{tab:ml_results}
-\begin{tabular}{L{4.8cm}C{3.3cm}C{3.3cm}L{3.0cm}}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{L{4.4cm}C{3.1cm}C{3.0cm}L{3.0cm}}
 \toprule
 \textbf{Mô hình / Cấu hình} & \textbf{Validation ($n=454$)} & \textbf{Test ($n=454$)} & \textbf{Ghi chú vận hành} \\
 \midrule
-Bi-Encoder gốc (\texttt{models/biencoder}, zero-shot + $k$-NN) & Acc: \texttt{0.729}\\Macro-F1: \texttt{0.761} & Chưa chọn làm bản cuối & $k=1$, ngưỡng $0{,}50$ \\
+Bi-Encoder gốc (\texttt{models/biencoder}, zero-shot + $k$-NN) & Acc: \texttt{0.727}\\Macro-F1: \texttt{0.759} & Chưa chọn làm bản cuối & $k=1$, ngưỡng $0{,}50$ \\
 TF-IDF (char 2--5 gram) + LinearSVC (\texttt{balanced}) & Acc: \texttt{0.890}\\Macro-F1: \texttt{0.877} & Acc: \texttt{0.881}\\Macro-F1: \texttt{0.879} & Baseline học có giám sát gọn nhẹ \\
 Bi-Encoder fine-tuned \texttt{run1} ($e=2, b=8$) & Acc: \texttt{0.949}\\Macro-F1: \texttt{0.944} & --- & $k=3$, ngưỡng $0{,}50$ \\
-\textbf{Bi-Encoder fine-tuned \texttt{run1\_e3\_b16}} ($e=3, b=16$) & \textbf{Acc: \texttt{0.967}}\\\textbf{Macro-F1: \texttt{0.962}} & \textbf{Acc: \texttt{0.947}}\\\textbf{Macro-F1: \texttt{0.932}} & \textbf{Bản chính thức}; $k=3, \tau=0{,}58$, \textbf{117,7 ms/câu (CPU)} \\
+\textbf{Bi-Encoder fine-tuned \texttt{run1\_e3\_b16}} ($e=3, b=16$) & \textbf{Acc: \texttt{0.967}}\\\textbf{Macro-F1: \texttt{0.962}} & \textbf{Acc: \texttt{0.947}}\\\textbf{Macro-F1: \texttt{0.932}} & \textbf{Bản chính thức}; $k=3, \tau=0{,}58$, \textbf{93,0 ms/câu (CPU)} \\
 Bi-Encoder fine-tuned \texttt{run1\_e4\_b16} ($e=4, b=16$) & Acc: \texttt{0.965}\\Macro-F1: \texttt{0.960} & --- & $k=1$, ngưỡng $0{,}50$ \\
 Bi-Encoder fine-tuned \texttt{run1\_e4\_b32} ($e=4, b=32$) & Acc: \texttt{0.967}\\Macro-F1: \texttt{0.961} & --- & $k=3$, ngưỡng $0{,}50$ \\
 Bi-Encoder fine-tuned \texttt{run1\_e5\_b32} ($e=5, b=32$) & Acc: \texttt{0.965}\\Macro-F1: \texttt{0.959} & --- & $k=5$, ngưỡng $0{,}50$ \\
@@ -1144,116 +1227,156 @@ Bi-Encoder fine-tuned \texttt{run1\_e5\_b32} ($e=5, b=32$) & Acc: \texttt{0.965}
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[scale=0.92]
-  % Axes
-  \draw[->, thick] (0,0) -- (12.2,0);
-  \draw[->, thick] (0,0) -- (0,5.6) node[above,font=\scriptsize\bfseries]{Điểm số (\%)};
-  \foreach \y/\lbl in {0/0, 1/20, 2/40, 3/60, 4/80, 5/100} {
-    \draw[dashed, gray!35] (0,\y) -- (11.8,\y);
-    \node[left,font=\scriptsize] at (0,\y) {\lbl\%};
-  }
-
-  % Group 1: Pretrained Bi-Encoder (Val 72.9, 76.1)
-  \fill[sfblue!65] (0.7,0) rectangle (1.5, 3.645);
-  \node[above,font=\tiny] at (1.1,3.65) {72.9};
-  \fill[sfemerald!65] (1.6,0) rectangle (2.4, 3.805);
-  \node[above,font=\tiny] at (2.0,3.81) {76.1};
-  \node[below,font=\scriptsize,align=center] at (1.55,-0.15) {Bi-Encoder gốc\\(Validation)};
-
-  % Group 2: TF-IDF + LinearSVC Val (89.0, 87.7)
-  \fill[sfblue!75] (3.4,0) rectangle (4.2, 4.45);
-  \node[above,font=\tiny] at (3.8,4.45) {89.0};
-  \fill[sfemerald!75] (4.3,0) rectangle (5.1, 4.385);
-  \node[above,font=\tiny] at (4.7,4.39) {87.7};
-  \node[below,font=\scriptsize,align=center] at (4.25,-0.15) {TF-IDF + SVM\\(Validation)};
-
-  % Group 3: TF-IDF + LinearSVC Test (88.1, 87.9)
-  \fill[sfblue!75] (6.1,0) rectangle (6.9, 4.405);
-  \node[above,font=\tiny] at (6.5,4.41) {88.1};
-  \fill[sfemerald!75] (7.0,0) rectangle (7.8, 4.395);
-  \node[above,font=\tiny] at (7.4,4.40) {87.9};
-  \node[below,font=\scriptsize,align=center] at (6.95,-0.15) {TF-IDF + SVM\\(Test)};
-
-  % Group 4: Fine-tuned Bi-Encoder e3_b16 (Val 96.7, 96.2 | Test 94.7, 93.2)
-  \fill[sfblue] (8.8,0) rectangle (9.4, 4.835);
-  \node[above,font=\tiny\bfseries] at (9.1,4.84) {96.7};
-  \fill[sfemerald] (9.5,0) rectangle (10.1, 4.810);
-  \node[above,font=\tiny\bfseries] at (9.8,4.81) {96.2};
-  \fill[sfpurple!85] (10.3,0) rectangle (10.9, 4.735);
-  \node[above,font=\tiny\bfseries] at (10.6,4.74) {94.7};
-  \fill[sfamber!85] (11.0,0) rectangle (11.6, 4.660);
-  \node[above,font=\tiny\bfseries] at (11.3,4.66) {93.2};
-  \node[below,font=\scriptsize,align=center] at (10.2,-0.15) {\textbf{Bi-Encoder \texttt{e3\_b16}}\\(Val Acc/F1 | Test Acc/F1)};
-
-  % Legend
-  \fill[sfblue] (0.8,5.3) rectangle (1.1,5.5); \node[right,font=\scriptsize] at (1.15,5.4) {Accuracy (Val)};
-  \fill[sfemerald] (3.6,5.3) rectangle (3.9,5.5); \node[right,font=\scriptsize] at (3.95,5.4) {Macro-F1 (Val)};
-  \fill[sfpurple!85] (6.8,5.3) rectangle (7.1,5.5); \node[right,font=\scriptsize] at (7.15,5.4) {Accuracy (Test)};
-  \fill[sfamber!85] (9.6,5.3) rectangle (9.9,5.5); \node[right,font=\scriptsize] at (9.95,5.4) {Macro-F1 (Test)};
-\end{tikzpicture}
-\caption{So sánh hiệu năng phân loại danh mục giữa mô hình gốc, TF-IDF + SVM và Bi-Encoder fine-tuned}
+\smartfinscreenshot[0.95\linewidth]{fig_4_model_comparison.png}{Biểu đồ so sánh hiệu năng Accuracy và Macro-F1 từ dữ liệu thực nghiệm trên \texttt{ml/data/runs/run1}.}
+\caption{So sánh hiệu năng phân loại danh mục giữa mô hình gốc, TF-IDF + LinearSVC và Bi-Encoder fine-tuned}
 \label{fig:ml_chart}
 \end{figure}
 
+\begin{figure}[H]
+\centering
+\smartfinscreenshot[0.95\linewidth]{fig_4_per_class_f1.png}{Biểu đồ F1 từng danh mục (16 lớp) trên tập Test giữa TF-IDF + LinearSVC và Bi-Encoder fine-tuned.}
+\caption{So sánh điểm F1 trên từng danh mục (16 lớp) tại tập Test độc lập ($n=454$)}
+\label{fig:ml_per_class}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\smartfinscreenshot[0.95\linewidth]{fig_4_confusion_matrix.png}{Ma trận nhầm lẫn $16 \times 16$ trên tập Test ($n=454$) của \texttt{biencoder\_run1\_e3\_b16}.}
+\caption{Ma trận nhầm lẫn thực nghiệm trên tập Test ($n=454$) của mô hình \texttt{biencoder\_run1\_e3\_b16}}
+\label{fig:ml_confusion}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\smartfinscreenshot[0.96\linewidth]{log_nlp_eval_biencoder.png}{Log chạy thực tế \texttt{smoke\_nlp\_models.py}, \texttt{evaluate\_nlp.py} (gốc và fine-tuned) và \texttt{evaluate\_ner.py}.}
+\caption{Kết quả terminal chạy trực tiếp \texttt{smoke\_nlp\_models.py}, \texttt{evaluate\_nlp.py} và \texttt{evaluate\_ner.py}}
+\label{fig:log_nlp_eval_biencoder}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\smartfinscreenshot[0.94\linewidth]{log_nlp_eval_tfidf.png}{Log chạy thực tế baseline \texttt{evaluate\_tfidf.py} trên Validation và Test.}
+\caption{Kết quả terminal đánh giá mô hình đối chứng TF-IDF + LinearSVC trên 16 danh mục}
+\label{fig:log_nlp_eval_tfidf}
+\end{figure}
+
+Ngoài ra, Hình~\ref{fig:log_live_nlp_parse} ghi nhận kết quả gọi trực tiếp API \texttt{POST /api/v1/nlp/parse} với câu đa giao dịch chứa cả chi tiêu, thu nhập và tiết kiệm (\textit{``Hôm qua ăn phở 45k, nhận lương 10 triệu, bỏ ống heo tiết kiệm 500k''}), cho thấy hệ thống đồng thời tách đúng 3 vế, kế thừa ngày tương đối, trả độ tin cậy $0{,}9695$--$1{,}0$ và tự động gắn danh sách \texttt{saving\_goals} đang hoạt động cho vế tiết kiệm. Đối với mô-đun PhoNLP NER tùy chọn, kết quả chạy \texttt{ml/evaluate\_ner.py} trên 5 câu mẫu \texttt{ner\_test.csv} đạt $\mathrm{Precision}=1{,}000 / \mathrm{Recall}=0{,}250$ với \texttt{merchant} và $\mathrm{Precision}=0{,}333 / \mathrm{Recall}=1{,}000$ với \texttt{location}, khẳng định quyết định đúng đắn khi chỉ sử dụng PhoNLP ở vai trò gợi ý phụ trợ.
+
+\begin{figure}[H]
+\centering
+\smartfinscreenshot[0.90\linewidth]{log_live_nlp_parse.png}{JSON kết quả thực tế từ \texttt{POST /api/v1/nlp/parse} cho câu 3 giao dịch (gồm \texttt{expense}, \texttt{income}, \texttt{saving}).}
+\caption{Minh chứng kết quả JSON trả về khi gọi trực tiếp \texttt{POST /api/v1/nlp/parse}}
+\label{fig:log_live_nlp_parse}
+\end{figure}
+
 \paragraph{Phân tích lỗi chi tiết trên tập Test ($n=454$):}
-Ở cấu hình chính thức \texttt{biencoder\_run1\_e3\_b16} ($K=3, \tau=0{,}58$), mô hình phân loại đúng \textbf{430/454} mẫu ($94{,}7\%$) với nhiều lớp đạt mức tuyệt đối hoặc gần tuyệt đối như \textit{Thưởng} ($30/30$), \textit{Thu nợ} ($30/30$), \textit{Hóa đơn} ($30/30$), \textit{Thu nhập khác} ($30/30$), \textit{Ăn uống} ($29/30$), \textit{Di chuyển} ($29/30$), \textit{Sức khỏe} ($29/30$), \textit{Trả nợ} ($29/30$), \textit{Quà tặng} ($29/30$). Các trường hợp nhầm lẫn tập trung thành hai nhóm nguyên nhân chính:
+Ở cấu hình chính thức \texttt{biencoder\_run1\_e3\_b16} ($K=3, \tau=0{,}58$), mô hình phân loại đúng \textbf{430/454} mẫu ($94{,}7\%$) như thể hiện ở Hình~\ref{fig:ml_confusion}, với nhiều lớp đạt mức tuyệt đối hoặc gần tuyệt đối như \textit{Thưởng} ($30/30$), \textit{Thu nợ} ($30/30$), \textit{Hóa đơn} ($30/30$), \textit{Thu nhập khác} ($30/30$), \textit{Ăn uống} ($29/30$), \textit{Di chuyển} ($29/30$), \textit{Sức khỏe} ($29/30$), \textit{Trả nợ} ($29/30$), \textit{Quà tặng} ($29/30$). Các trường hợp nhầm lẫn tập trung thành hai nhóm nguyên nhân chính:
 \begin{itemize}[itemsep=2pt]
-  \item \textbf{Giao thoa ngữ nghĩa giữa các danh mục chi đời sống:} Ví dụ cặp \textit{Nhà ở} $\leftrightarrow$ \textit{Mua sắm} (nhầm 2 lần từ Nhà ở sang Mua sắm và 1 lần ngược lại, do các vật dụng nội thất/đồ gia dụng vừa gắn với chi tiêu mua sắm vừa gắn sinh hoạt phòng trọ), hay \textit{Gia đình} $\leftrightarrow$ \textit{Quà tặng}/\textit{Hóa đơn}/\textit{Giáo dục}, \textit{Giải trí} $\leftrightarrow$ \textit{Mua sắm}/\textit{Hóa đơn}. Điều này cũng lý giải vì sao TF-IDF đạt F1 thấp hơn ở \textit{Mua sắm} ($0{,}72$) và \textit{Nhà ở} ($0{,}74$) trên tập Test, trong khi Bi-Encoder fine-tuned cải thiện rõ rệt các ranh giới ngữ nghĩa này.
-  \item \textbf{Trường hợp cụm từ đa nghĩa hoặc chưa tách từ thời gian mở rộng:} Ví dụ kiểm thử thực tế câu \textit{``tối qua grab về nhà 45k''} có từ \textit{``tối qua''} chưa nằm trong tập từ khóa ngày cố định của \texttt{time\_parser} và cụm \textit{``về nhà''} kéo độ tương đồng sang gần \textit{Nhà ở}, khiến điểm cosine tốt nhất cho \textit{Di chuyển} là $0{,}4637 < 0{,}58$. Cơ chế ngưỡng tin cậy đã chủ động từ chối tự gán nhãn và giữ gợi ý \textit{Di chuyển} để người dùng xác nhận trong \texttt{NlpPreview}, hạn chế gán sai dữ liệu thật.
+  \item \textbf{Giao thoa ngữ nghĩa giữa các danh mục chi đời sống:} Ví dụ cặp \textit{Nhà ở} $\leftrightarrow$ \textit{Mua sắm} (nhầm 2 lần từ Nhà ở sang Mua sắm và 1 lần ngược lại, do các vật dụng nội thất/đồ gia dụng vừa gắn với chi tiêu mua sắm vừa gắn sinh hoạt phòng trọ), hay \textit{Gia đình} $\leftrightarrow$ \textit{Quà tặng}/\textit{Hóa đơn}/\textit{Giáo dục}, \textit{Giải trí} $\leftrightarrow$ \textit{Mua sắm}/\textit{Hóa đơn}. Như minh họa tại Hình~\ref{fig:ml_per_class}, điểm F1 trên tập Test của TF-IDF + SVM ở \textit{Mua sắm} ($72\%$) và \textit{Nhà ở} ($74\%$) thấp hơn rõ rệt, trong khi Bi-Encoder fine-tuned cải thiện tương ứng lên $90{,}0\%$ và $93{,}3\%$.
+  \item \textbf{Trường hợp cụm từ đa nghĩa hoặc chưa đạt ngưỡng tin cậy:} Trong tập Test có $1$ mẫu \textit{Di chuyển} rơi dưới ngưỡng $0{,}58$ (gán nhãn \textit{Chưa rõ}); tương tự ở kiểm thử thực tế câu \textit{``tối qua grab về nhà 45k''}, từ \textit{``tối qua''} chưa nằm trong tập từ khóa ngày cố định và cụm \textit{``về nhà''} kéo độ tương đồng sang \textit{Nhà ở} (cosine \textit{Di chuyển} đạt $0{,}4637 < 0{,}58$). Cơ chế ngưỡng tin cậy đã chủ động từ chối tự gán nhãn và giữ gợi ý \textit{Di chuyển} để người dùng xác nhận trong \texttt{NlpPreview}, hạn chế ghi sai dữ liệu thật.
 \end{itemize}
 
-\section{Trợ lý ảo tài chính (Chatbot Gemini)}
+\section{Trợ lý ảo tài chính (Chatbot Gemini Function Calling)}
 
-\subsection{Truy xuất ngữ cảnh đa kỳ và trích xuất tham số mục tiêu}
-Phân hệ Chatbot (\texttt{backend/app/ai/chat/service.py}, \texttt{chat\_api.py}) thực hiện phân tích câu hỏi trước khi gọi mô hình ngôn ngữ:
+\subsection{Kiến trúc 3 tầng nghiệp vụ và sàng lọc ngoài phạm vi}
+Phân hệ Chatbot tài chính được chuẩn hóa theo đúng kiến trúc phân tầng của hệ thống SmartFin gồm: tầng giao diện API (\texttt{chat\_api.py} + \texttt{schemas/chat.py}), tầng điều phối nghiệp vụ (\texttt{ChatService} trong \texttt{services/chat\_service.py}), tầng truy xuất CSDL (\texttt{repositories/chat\_repo.py}) và lõi trí tuệ nhân tạo (\texttt{backend/app/ai/chat/}). Nhờ tách rõ trách nhiệm, toàn bộ thao tác truy vấn lịch sử phiên (\texttt{chat\_sessions}), khôi phục danh sách liên kết sâu lưu trong \texttt{chat\_messages.slots\_json}, tạo phiên mới và ghi cặp tin nhắn \texttt{user}/\texttt{model} đều nằm gọn trong \texttt{ChatService} và \texttt{chat\_repo}. Bên cạnh đó, endpoint \texttt{GET /api/v1/chat/suggestions} sử dụng hàm \texttt{build\_starter\_suggestions()} sinh các gợi ý mở đầu bám sát ngữ cảnh tài chính thật của tài khoản.
+
+Trước khi gửi yêu cầu sang mô hình ngôn ngữ lớn, hàm \texttt{\_is\_out\_of\_scope()} tại \texttt{ai/chat/context.py} thực hiện sàng lọc hai bước bảo đảm trợ lý chỉ phục vụ đúng miền tài chính cá nhân: (1) cho phép chào hỏi/cảm ơn ngắn và các câu chứa từ khóa cốt lõi về thu chi, ngân sách, ví, tiết kiệm hoặc ngữ cảnh tiếp nối cuộc hội thoại, đồng thời (2) chặn lập tức các câu hỏi toán học thuần túy, công thức khoa học, lập trình, thời tiết, lịch sử, giải trí hoặc văn bản không liên quan để tiết kiệm hạn ngạch API. Song song với lớp lọc đầu vào, chỉ dẫn \texttt{scope\_rule} trong \texttt{systemInstruction} đóng vai trò chốt chặn tầng hai ở phía LLM.
+
+\subsection{Cơ chế Gemini Function Calling và 11 công cụ chỉ đọc}
+Thay cho cách tiếp cận nhồi một khối JSON cố định vào prompt, phân hệ AI triển khai cơ chế \textbf{Gemini Function Calling (Tool Use)}~\cite{ref12} thông qua ba mô-đun: \texttt{tool\_schemas.py} (định nghĩa lược đồ tham số \texttt{GEMINI\_TOOLS}), \texttt{tools.py} (hàm điều phối \texttt{execute\_tool}) và \texttt{tool\_links.py} (hàm \texttt{extract\_reply\_metadata}). Điểm cốt lõi về bảo mật là \texttt{user\_id} \textbf{không bao giờ} khai báo trong tham số của LLM mà luôn được tiêm trực tiếp từ JWT tại Backend khi thực thi \texttt{execute\_tool(db, user\_id, name, args)}. Bảng~\ref{tab:chat_tools} liệt kê đầy đủ \textbf{11 công cụ chỉ đọc} hiện có.
+
+\begin{table}[H]
+\centering
+\caption{Danh mục 11 công cụ Backend chỉ đọc trong cơ chế Gemini Function Calling}
+\label{tab:chat_tools}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{L{4.0cm}L{3.8cm}L{5.6cm}}
+\toprule
+\textbf{Tên Tool} & \textbf{Service / Nguồn dữ liệu} & \textbf{Nhiệm vụ \& Tham số chính} \\
+\midrule
+\texttt{get\_user\_and\_wallets} & ORM \texttt{User}, \texttt{Wallet} & Lấy hồ sơ, thu nhập kế hoạch tháng và số dư khả dụng trên các ví active. \\
+\texttt{get\_cashflow\_summary} & \texttt{analytics\_cashflow} & Tổng thu, tổng chi, tiết kiệm, tỷ trọng danh mục và top giao dịch trong khoảng \texttt{from\_date}--\texttt{to\_date}. \\
+\texttt{compare\_periods} & \texttt{analytics\_cashflow} & So sánh định lượng hai kỳ độc lập (A và B) kèm mức chênh lệch tuyệt đối và phần trăm. \\
+\texttt{get\_monthly\_trend} & \texttt{analytics\_cashflow} & Chuỗi thu/chi/tiết kiệm nhiều tháng liên tiếp (\texttt{months}) phục vụ nhận xét xu hướng. \\
+\texttt{get\_spending\_habits} & \texttt{analytics\_cashflow} & Phân tích tần suất, chi tiêu theo ngày trong tuần và khoản chi lớn nhất kỳ. \\
+\texttt{search\_transactions} & \texttt{transaction\_repo} & Tra cứu giao dịch theo từ khóa, danh mục, loại, khoảng ngày, số tiền tối thiểu/tối đa. \\
+\texttt{get\_smart\_analytics} & \texttt{analytics\_service} & Truy xuất bộ cảnh báo sớm ngân sách, bất thường 90 ngày, insights, dự báo và gợi ý 50/30/20. \\
+\texttt{get\_budgets\_status} & \texttt{BudgetService} & Thống kê toàn bộ hạn mức chi tiêu tháng, số tiền đã dùng (\texttt{spent\_all\_time}) và tỷ lệ \% còn lại. \\
+\texttt{get\_saving\_goals} & ORM \texttt{SavingGoal}, \texttt{GoalContribution} & Danh sách mục tiêu tiết kiệm, tiến độ hiện tại và lịch sử các lần đóng góp gần nhất. \\
+\texttt{simulate\_saving\_plan} & \texttt{context} + ORM & Tính số tiền cần góp mỗi tháng cho mục tiêu mới (\texttt{target\_amount}, \texttt{months}), tách bạch \texttt{other\_goals\_locked\_amount}. \\
+\texttt{get\_notifications\_and\_categories} & ORM \texttt{Notification}, \texttt{Category} & Đọc các thông báo chưa đọc/gần đây và danh mục hệ thống theo loại thu/chi/tiết kiệm. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Vòng lặp suy luận đa lượt, liên kết sâu và chuỗi dự phòng}
+Hình~\ref{fig:chatbot_arch} minh họa quy trình thực thi đa vòng trong \texttt{ai/chat/service.py}:
 \begin{enumerate}[itemsep=2pt]
-  \item \textbf{Sàng lọc ngoài phạm vi (\texttt{\_is\_out\_of\_scope}):} Nếu câu hỏi không chứa từ khóa tài chính/SmartFin mà trùng các chủ đề ngoài phạm vi (thời tiết, lập trình, bóng đá, giải phương trình...), hệ thống trả lời từ chối ngay mà không tốn lượt gọi Gemini.
-  \item \textbf{Phân tích đa kỳ (\texttt{\_periods}):} Nhận diện tối đa $4$ mốc thời gian trong cùng một câu hỏi so sánh: tháng cụ thể (\textit{tháng 11}, \textit{tháng 10/2026}), \textit{tháng này}, \textit{tháng trước}, quý (\textit{quý này/trước/quý 1..4}) và năm (\textit{năm nay/năm trước/năm 2025}). Mặc định lấy tháng hiện tại theo múi giờ \texttt{Asia/Bangkok}.
-  \item \textbf{Truy vấn SQL chỉ đọc cô lập (\texttt{financial\_context}):} Thực hiện các truy vấn \texttt{SUM}/\texttt{GROUP BY} trên dữ liệu lọc theo \texttt{user\_id} và \texttt{delete\_at IS NULL}: tổng thu/chi/tiết kiệm từng kỳ, chi tiết từng danh mục, tổng số dư khả dụng trên ví active, các hạn mức \texttt{budgets} kèm \texttt{spent\_all\_time}, các \texttt{saving\_goals} và tối đa $30$ giao dịch gần nhất trong kỳ chính.
-  \item \textbf{Tính toán chỉ số tư vấn mục tiêu (\texttt{\_build\_advisory\_metrics}):} Trích số tiền mục tiêu (\texttt{\_parse\_goal\_amount}), thời hạn tháng (\texttt{\_parse\_months}) và kiểm tra trùng tên mục tiêu hiện có (\texttt{\_match\_existing\_goal}). Nếu khớp mục tiêu sẵn có, phần cần tích lũy thêm là $\mathrm{remaining} = \max(0, \mathrm{target} - \mathrm{saved})$; đặc biệt cô lập \texttt{other\_goals\_locked\_amount} để không bao giờ lấy tiền đã khóa ở mục tiêu khác bù sang mục tiêu mới. Tốc độ tiết kiệm cần thiết và ước tính số tháng hoàn thành được tính trực tiếp từ thặng dư hàng tháng (\texttt{monthly\_saving\_base = base\_income - projected\_monthly\_expense}).
+  \item \textbf{Vòng lặp đa bước bảo toàn \texttt{thoughtSignature}:} Hàm \texttt{\_run\_model\_turn()} gửi lịch sử 8 tin nhắn gần nhất, \texttt{systemInstruction} và khai báo \texttt{GEMINI\_TOOLS} tới endpoint \texttt{GEMINI\_BASE\_URL} (\texttt{https://generativelanguage.googleapis.com/v1beta}) với \texttt{temperature = 0.2}, \texttt{maxOutputTokens = 900}, \texttt{timeout = 35s}. Khi Gemini trả về \texttt{functionCall}, hệ thống bảo toàn nguyên vẹn đối tượng \texttt{candidate\_content} (giữ lại trường chữ ký suy luận \texttt{thoughtSignature} của dòng Gemini 3.x), thực thi các hàm tương ứng qua \texttt{execute\_tool()} và nối \texttt{functionResponse} vào ngữ cảnh cho tối đa \texttt{MAX\_TOOL\_ROUNDS = 4} vòng gọi trước khi sinh câu trả lời Markdown cuối cùng.
+  \item \textbf{Trích xuất liên kết sâu xác thực (\texttt{tool\_links.py}):} Từ nhật ký thực thi thực tế (\texttt{tool\_trace}), hàm \texttt{extract\_reply\_metadata()} sinh tối đa $6$ thẻ liên kết sâu tới đúng tài nguyên liên quan như \texttt{/transactions?txn\_id=...} (giao dịch lớn nhất hoặc khoản chi bất thường), \texttt{/savings/\{id\}}, \texttt{/budget}, \texttt{/analytics} hay \texttt{/wallets}, sau đó lưu vào cột \texttt{slots\_json} để người dùng có thể bấm xem lại ngay cả khi tải lại lịch sử.
+  \item \textbf{Chuỗi model dự phòng và fallback tất định:} Hệ thống thử tuần tự danh sách model cấu hình trong \texttt{\_candidate\_models()} (mặc định \texttt{gemini-3.5-flash-lite} $\rightarrow$ \texttt{gemini-3.1-flash-lite} $\rightarrow$ \texttt{gemini-flash-lite-latest}). Khi gặp mã lỗi HTTP 429/503/404 hoặc sự cố mạng ở mọi model, hàm \texttt{\_fallback\_answer()} và \texttt{\_fallback\_meta()} sử dụng bản dựng \texttt{financial\_context()} và \texttt{\_periods()} (tối đa 4 kỳ) để trả về câu trả lời tiếng Việt chính xác hoàn toàn từ SQL mà không làm gián đoạn trải nghiệm.
 \end{enumerate}
-
-\subsection{Kiến trúc sinh câu trả lời và cơ chế dự phòng}
-Hình~\ref{fig:chatbot_arch} mô tả toàn bộ luồng dữ liệu từ người dùng qua \texttt{financial\_context} tới Google Gemini REST API. Lời nhắc hệ thống (\texttt{systemInstruction}) áp đặt quy tắc nghiêm ngặt: chỉ phát biểu số liệu từ JSON, không tự cộng tay trên 30 giao dịch mẫu khi đã có tổng hợp SQL, phân biệt rõ \texttt{budgets.spent\_all\_time} với chi trong kỳ, không tự nhận đã ghi/sửa/xóa giao dịch và coi nội dung ghi chú người dùng chỉ là dữ liệu thô để chống \textit{prompt injection}. Kết nối REST gửi tới \texttt{GEMINI\_MODEL} (mặc định \texttt{gemini-flash-latest}, \texttt{temperature = 0.2}, \texttt{maxOutputTokens = 700}, \texttt{timeout = 35s}); khi gặp lỗi HTTP 503 hoặc 404 tự động chuyển sang \texttt{gemini-flash-lite-latest}; và khi gặp giới hạn lượt 429 hoặc lỗi mạng, hàm \texttt{\_fallback\_answer()} lập tức tổng hợp câu trả lời tiếng Việt chính xác hoàn toàn từ JSON số liệu thật.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
-  scale=0.82, transform shape,
+  scale=0.78, transform shape,
   blk/.style={rectangle, rounded corners=5pt, draw=sfblue, fill=white, text width=3.5cm, minimum height=0.95cm, font=\scriptsize, align=center},
-  aiblk/.style={rectangle, rounded corners=5pt, draw=sfpurple, fill=sfpurple!7, text width=3.6cm, minimum height=0.95cm, font=\scriptsize, align=center},
+  aiblk/.style={rectangle, rounded corners=5pt, draw=sfpurple, fill=sfpurple!7, text width=3.8cm, minimum height=0.95cm, font=\scriptsize, align=center},
   arr/.style={->, >=stealth, thick, sfslate}
 ]
-  \node[blk] (q) at (0, 2.2) {Câu hỏi người dùng\\+ Lịch sử 8 tin gần nhất};
-  \node[blk] (oos) at (4.6, 2.2) {\texttt{\_is\_out\_of\_scope()}\\Lọc chủ đề không liên quan};
-  \node[blk] (per) at (9.4, 2.2) {\texttt{\_periods()}\\Tối đa 4 kỳ so sánh};
-  \node[blk, draw=sfemerald] (ctx) at (9.4, -0.2) {\texttt{financial\_context()}\\SQL chỉ đọc theo \texttt{user\_id}\\+ \texttt{advisory\_metrics}};
-  \node[aiblk] (gem) at (4.6, -0.2) {Google Gemini REST API\\\texttt{gemini-flash-latest}\\$\xrightarrow{503/404}$ \texttt{flash-lite}};
-  \node[blk, draw=sfamber] (fbk) at (0, -0.2) {\texttt{\_fallback\_answer()}\\Sinh câu trả lời tất định\\từ JSON khi 429/lỗi mạng};
+  \node[blk] (q) at (0, 2.3) {Câu hỏi + 8 tin gần nhất\\(\texttt{ChatService})};
+  \node[blk] (oos) at (4.8, 2.3) {\texttt{\_is\_out\_of\_scope()}\\Lọc ngoài phạm vi 2 tầng};
+  \node[aiblk] (gem) at (9.8, 2.3) {Gemini \texttt{v1beta} REST API\\\texttt{3.5} $\rightarrow$ \texttt{3.1} $\rightarrow$ \texttt{flash-lite}};
+  \node[blk, draw=sfemerald] (tls) at (9.8, -0.3) {11 Backend Read-Only Tools\\(\texttt{execute\_tool}, lọc \texttt{user\_id})};
+  \node[blk, draw=sfemerald] (lnk) at (4.8, -0.3) {\texttt{extract\_reply\_metadata()}\\Deep-links + \texttt{slots\_json}};
+  \node[blk, draw=sfamber] (fbk) at (0, -0.3) {\texttt{\_fallback\_answer()}\\Sinh từ \texttt{financial\_context()}\\khi toàn chuỗi lỗi/429};
 
   \draw[arr] (q) -- (oos);
-  \draw[arr] (oos) -- (per);
-  \draw[arr] (per) -- (ctx);
-  \draw[arr] (ctx) -- (gem);
-  \draw[arr, dashed] (gem) -- (fbk);
+  \draw[arr] (oos) -- (gem);
+  \draw[<->, >=stealth, thick, sfemerald] (gem) -- node[right,font=\tiny,align=left]{Lặp $\le 4$ vòng\\(\texttt{thoughtSignature})} (tls);
+  \draw[arr] (tls) -- (lnk);
+  \draw[arr, dashed] (oos.south) -- (fbk.north);
+  \draw[arr, dashed] (gem.south west) -- (fbk.north east);
 \end{tikzpicture}
-\caption{Kiến trúc xử lý và cơ chế fallback của Trợ lý ảo Chatbot SmartFin}
+\caption{Kiến trúc Function Calling đa vòng và chuỗi dự phòng của Trợ lý ảo Chatbot SmartFin}
 \label{fig:chatbot_arch}
+\end{figure}
+
+Hình~\ref{fig:log_live_chatbot} ghi nhận log chạy thực tế của quy trình kiểm chứng Chatbot (\texttt{smoke\_chat\_e2e.py --live} và gọi API trực tiếp trên tài khoản mẫu): trả về danh sách gợi ý từ \texttt{GET /chat/suggestions}, từ chối an toàn câu hỏi ngoài phạm vi (\textit{``cho tôi công thức pitagor''}), đồng thời gọi công cụ thật từ Gemini để tổng hợp chi tiêu (\texttt{161.444.000 VND}, khoản chi lớn nhất \texttt{90.000.000 VND}) kèm $4$ thẻ liên kết sâu có \texttt{/transactions?txn\_id=...} xác thực.
+
+\begin{figure}[H]
+\centering
+\smartfinscreenshot[0.92\linewidth]{log_live_chatbot_tools.png}{Log chạy thực tế \texttt{smoke\_chat\_e2e.py --live}, gợi ý khởi tạo, bộ chặn ngoài phạm vi và Gemini Function Calling kèm \texttt{links}.}
+\caption{Minh chứng kết quả chạy trực tiếp phân hệ Chatbot Gemini Function Calling trên CSDL thực}
+\label{fig:log_live_chatbot}
 \end{figure}
 
 \section{Dự báo chi tiêu và phát hiện bất thường (\texttt{AnalyticsService})}
 
-Phân hệ Phân tích Thông minh (\texttt{backend/app/services/analytics\_service.py}, endpoint \texttt{GET /api/v1/analytics/overview}) hiện thực năm nhóm chức năng FR44--FR48 như minh họa tại Hình~\ref{fig:analytics_flow}:
+\subsection{Kiến trúc phân tách mô-đun và các API phân tích dòng tiền}
+Nhằm tái sử dụng cùng một logic nghiệp vụ cho cả trang tổng quan web và các tool của Chatbot Gemini, tầng phân tích được tách gọn thành ba mô-đun trong \texttt{backend/app/services/}:
+\begin{itemize}[itemsep=2pt]
+  \item \texttt{analytics\_service.py}: Giữ vai trò điều phối (Facade) qua hàm \texttt{get\_smart\_analysis(db, user\_id, sync\_notifications)} kết hợp đồng bộ thông báo thông minh.
+  \item \texttt{analytics\_cashflow.py}: Cài đặt bốn hàm thống kê dòng tiền dùng chung (\texttt{get\_cashflow\_summary}, \texttt{get\_monthly\_trend}, \texttt{get\_spending\_habits}, \texttt{compare\_periods}), đồng thời mở công khai qua router \texttt{analytics\_api.py} gồm năm endpoint: \texttt{/overview}, \texttt{/cashflow-summary}, \texttt{/monthly-trend}, \texttt{/spending-habits} và \texttt{/period-comparison}.
+  \item \texttt{analytics\_forecast.py}: Tập trung toàn bộ thuật toán định lượng FR44--FR48 (\texttt{evaluate\_single\_budget}, \texttt{notify\_for\_budget}, \texttt{detect\_anomalies}, \texttt{build\_insights}, \texttt{build\_expense\_forecast}, \texttt{build\_50\_30\_20\_suggestion}).
+\end{itemize}
 
+\subsection{Các thuật toán cảnh báo sớm, bất thường và dự báo}
+Luồng xử lý năm chức năng thông minh FR44--FR48 (minh họa tại Hình~\ref{fig:analytics_flow}) vận hành theo các quy tắc định lượng sau:
 \begin{enumerate}[itemsep=3pt]
   \item \textbf{FR45 --- Cảnh báo sớm ngân sách theo nhịp tiêu dùng:} Với mỗi ngân sách chi có hạn mức $L > 0$, số ngày đã trôi qua trong tháng $d_{\mathrm{elapsed}}$ và tổng số ngày của tháng $D$, tính tốc độ chi mỗi ngày $v = \mathrm{spent} / \max(1, d_{\mathrm{elapsed}})$ và dự phóng cuối tháng $\widehat{S}_{\mathrm{month}} = \mathrm{round}(v \times D)$. Nếu $\mathrm{spent} > L$, kích hoạt mức \texttt{critical} (\texttt{budget\_exceeded}); nếu $\widehat{S}_{\mathrm{month}} > L$, kích hoạt mức \texttt{warning} (\texttt{budget\_warning}) kèm ngày dự kiến chạm ngưỡng $\min(D, \max(d_{\mathrm{today}}, \lceil L / v \rceil))$.
-  \item \textbf{FR46 --- Phát hiện chi tiêu bất thường trong cửa sổ 90 ngày:} Gom các giao dịch chi hợp lệ trong 90 ngày gần nhất theo từng danh mục. Với mỗi danh mục có tối thiểu $3$ giao dịch lịch sử, tính trung bình $\mu$ và độ lệch chuẩn $\sigma$ (\texttt{statistics.pstdev}); một khoản chi $x$ trong tháng hiện tại bị gắn cờ \texttt{anomaly\_expense} khi đồng thời thỏa:
+  \item \textbf{FR46 --- Phát hiện chi tiêu bất thường trong cửa sổ 90 ngày:} Gom các giao dịch chi hợp lệ trong 90 ngày gần nhất theo từng danh mục. Với mỗi danh mục có tối thiểu $3$ giao dịch lịch sử, tính trung bình $\mu$ và độ lệch chuẩn $\sigma$ (\texttt{statistics.pstdev}); một khoản chi $x$ trong tháng hiện tại bị gắn cờ \texttt{anomaly\_expense} khi thỏa mãn điều kiện trong Biểu thức~\eqref{eq:anomaly}:
   \begin{equation}
+  \label{eq:anomaly}
     x > \max(2\mu,\; \mu + 1{,}5\sigma) \quad \text{và} \quad x \ge 100.000\text{ VND}
   \end{equation}
   \item \textbf{FR47 --- Sinh nhận xét tài chính tự động (Insights):} Tổng hợp tối đa bốn nhận xét tức thì gồm danh mục chiếm tỷ trọng cao nhất (\texttt{top\_category}), biến động tăng/giảm phần trăm so với tháng liền trước (\texttt{month\_comparison}), nhịp chi trung bình ngày (\texttt{daily\_average}) và tỷ lệ cân đối chi/thu trong kỳ (\texttt{income\_ratio}: $\le 70\%$ an toàn, $>90\%$ cảnh báo).
-  \item \textbf{FR44 --- Dự báo chi tiêu tháng tiếp theo:} Tính dự phóng tháng hiện tại $P_{\mathrm{cur}} = \mathrm{round}((\mathrm{total\_expense} / d_{\mathrm{elapsed}}) \times D)$. Nếu tồn tại ít nhất một tháng lịch sử hoàn chỉnh có chi tiêu dương với trung bình $\overline{H}$, tổng chi dự báo tháng tới được tính theo tổ hợp trọng số:
+  \item \textbf{FR44 --- Dự báo chi tiêu tháng tiếp theo:} Tính dự phóng tháng hiện tại $P_{\mathrm{cur}} = \mathrm{round}((\mathrm{total\_expense} / d_{\mathrm{elapsed}}) \times D)$. Nếu tồn tại ít nhất một tháng lịch sử hoàn chỉnh có chi tiêu dương với trung bình $\overline{H}$, tổng chi dự báo tháng tới được tính theo Biểu thức~\eqref{eq:forecast}:
   \begin{equation}
+  \label{eq:forecast}
     \widehat{E}_{\mathrm{next}} = \mathrm{round}(0{,}6\,\overline{H} + 0{,}4\,P_{\mathrm{cur}})
   \end{equation}
   với biên dao động tin cậy $\pm 15\%$ (Cao, $\ge 2$ tháng lịch sử) hoặc $\pm 20\%$ (Trung bình, $1$ tháng lịch sử); ngược lại lấy $P_{\mathrm{cur}}$ với biên $\pm 25\%$ (Sơ bộ), kèm phân rã top $6$ danh mục theo công thức trọng số tương ứng.
@@ -1263,10 +1386,10 @@ Phân hệ Phân tích Thông minh (\texttt{backend/app/services/analytics\_serv
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
-  scale=0.84, transform shape,
+  scale=0.80, transform shape,
   src/.style={rectangle, rounded corners=4pt, draw=sfslate, fill=sfbg, text width=3.3cm, minimum height=0.85cm, font=\scriptsize, align=center},
   mod/.style={rectangle, rounded corners=5pt, draw=sfemerald, fill=sfemerald!6, text width=3.9cm, minimum height=0.95cm, font=\scriptsize, align=center},
-  out/.style={rectangle, rounded corners=4pt, draw=sfblue, fill=white, text width=3.4cm, minimum height=0.85cm, font=\scriptsize, align=center},
+  out/.style={rectangle, rounded corners=4pt, draw=sfblue, fill=white, text width=3.5cm, minimum height=0.85cm, font=\scriptsize, align=center},
   arr/.style={->, >=stealth, thick, sfslate}
 ]
   \node[src] (db) at (0, 0) {Dữ liệu 90 ngày\\+ Tháng hiện tại\\+ Budgets + Hồ sơ};
@@ -1277,7 +1400,7 @@ Phân hệ Phân tích Thông minh (\texttt{backend/app/services/analytics\_serv
   \node[mod] (fr44) at (5.2, -1.2) {\textbf{FR44:} Dự báo tháng tới\\($0.6\,\overline{H} + 0.4\,P_{\mathrm{cur}}$)};
   \node[mod] (fr48) at (5.2, -2.4) {\textbf{FR48:} Gợi ý 50/30/20\\\& Top 6 danh mục};
 
-  \node[out] (ui) at (10.6, -0.8) {Trang \texttt{Analytics.jsx}\\Biểu đồ & Thẻ tổng quan};
+  \node[out] (ui) at (10.6, -0.8) {5 API Phân tích (\texttt{Analytics.jsx})\\\& 11 Tools Chatbot Gemini};
   \node[out, draw=sfamber] (ntf) at (10.6, 1.6) {\texttt{NotificationService}\\(\texttt{push\_if\_new\_today})};
 
   \foreach \m in {fr45,fr46,fr47,fr44,fr48} {
@@ -1297,30 +1420,39 @@ Phân hệ Phân tích Thông minh (\texttt{backend/app/services/analytics\_serv
 \chapter{CÀI ĐẶT, KIỂM THỬ VÀ ĐÁNH GIÁ}
 
 \section{Môi trường cài đặt và triển khai}
-Hệ thống SmartFin được đóng gói và triển khai đồng bộ theo kiến trúc container hóa và môi trường phát triển cục bộ với cấu hình thực tế ghi nhận trong kho mã nguồn:
+Hệ thống SmartFin được đóng gói và triển khai đồng bộ theo kiến trúc container hóa và môi trường phát triển cục bộ với cấu hình thực tế ghi nhận trong kho mã nguồn (xác minh tình trạng container và migration ở Hình~\ref{fig:log_docker_alembic}):
 \begin{itemize}[itemsep=2pt]
   \item \textbf{Cơ sở dữ liệu:} PostgreSQL tích hợp mở rộng \texttt{pgvector} (\texttt{ankane/pgvector:v0.5.0} trong \texttt{docker-compose.yml}, ánh xạ cổng \texttt{5434:5432}, CSDL \texttt{smartfin\_db}) và \texttt{pgvector/pgvector:pg16} trong pipeline CI.
-  \item \textbf{Backend:} Python \texttt{3.13}, FastAPI \texttt{>=0.115.0}, chạy qua Uvicorn trên cổng \texttt{8000}, cài đặt Java JDK phục vụ PyJNIus/VnCoreNLP (\texttt{JAVA\_HOME}), tệp cấu hình \texttt{backend/.env} thiết lập \texttt{NLP\_ENCODER\_DIR=models/biencoder\_run1\_e3\_b16}, \texttt{NLP\_EXAMPLES\_CSV=ml/data/runs/run1/train.csv}, \texttt{NLP\_CATEGORY\_K=3}, \texttt{NLP\_CATEGORY\_THRESHOLD=0.58}, \texttt{GEMINI\_API\_KEY} và \texttt{GEMINI\_MODEL=gemini-flash-latest}.
-  \item \textbf{Frontend:} Node.js \texttt{20}, Vite \texttt{8.3.0}, React \texttt{19.2.8}, Tailwind CSS \texttt{3.4.19}, Recharts \texttt{3.10.1}, công cụ kiểm tra tĩnh \texttt{oxlint 1.81.0}.
-  \item \textbf{Tích hợp liên tục (CI --- \texttt{.github/workflows/CI.yml}):} Tự động kiểm tra duy nhất 1 head migration (\texttt{alembic heads}), thực thi \texttt{alembic upgrade head}, đối chiếu lược đồ \texttt{alembic check}, chạy \texttt{pytest -v} và kiểm tra build giao diện \texttt{npm run build}.
+  \item \textbf{Backend:} Python \texttt{3.13.2}, FastAPI \texttt{>=0.115.0}~\cite{ref13}, chạy qua Uvicorn trên cổng \texttt{8000}, cài đặt Java JDK phục vụ PyJNIus/VnCoreNLP (\texttt{JAVA\_HOME}), tệp cấu hình \texttt{backend/.env} thiết lập \texttt{NLP\_ENCODER\_DIR=models/biencoder\_run1\_e3\_b16}, \texttt{NLP\_EXAMPLES\_CSV=ml/data/runs/run1/train.csv}, \texttt{NLP\_CATEGORY\_K=3}, \texttt{NLP\_CATEGORY\_THRESHOLD=0.58}, \texttt{GEMINI\_BASE\_URL=https://generativelanguage.googleapis.com/v1beta}, \texttt{GEMINI\_MODEL=gemini-3.5-flash-lite} và \texttt{GEMINI\_FALLBACK\_MODEL=gemini-3.1-flash-lite,gemini-flash-lite-latest}.
+  \item \textbf{Frontend:} Node.js, Vite \texttt{8.3.4}, React \texttt{19.2.8}~\cite{ref15}, Tailwind CSS \texttt{3.4.19}, Recharts \texttt{3.10.1}, công cụ kiểm tra tĩnh \texttt{oxlint}.
+  \item \textbf{Tích hợp liên tục (CI --- \texttt{.github/workflows/CI.yml}):} Tự động kiểm tra duy nhất 1 head migration (\texttt{alembic heads}), thực thi \texttt{alembic upgrade head}, đối chiếu lược đồ \texttt{alembic check}, chạy \texttt{pytest} và kiểm tra build giao diện \texttt{npm run build}.
 \end{itemize}
 
+\begin{figure}[H]
+\centering
+\smartfinscreenshot[0.92\linewidth]{log_docker_alembic.png}{Xác minh container Docker (\texttt{smartfin\_backend}, \texttt{smartfin\_db}), \texttt{alembic heads = 0001 (head)} và thực thi \texttt{smoke\_nlp\_e2e.py} chặn chi tiêu khi chưa có ngân sách.}
+\caption{Minh chứng hạ tầng Docker, phiên bản Alembic và quy tắc chặn chi tiêu thiếu ngân sách}
+\label{fig:log_docker_alembic}
+\end{figure}
+
 \section{Kết quả cài đặt chức năng và đối chiếu đề cương}
-Toàn bộ các phân hệ nghiệp vụ cốt lõi và AI đã được hoàn thiện trên cả backend API lẫn giao diện web. Nhằm bảo đảm tính trung thực học thuật, Bảng~\ref{tab:outline_vs_impl} tổng hợp rõ những điểm hệ thống đã điều chỉnh so với dự kiến ban đầu trong bản đề cương nhằm tối ưu độ chính xác và khả năng vận hành thực tế.
+Toàn bộ các phân hệ nghiệp vụ cốt lõi và AI đã được hoàn thiện trên cả backend API (51 endpoints) lẫn giao diện web. Nhằm bảo đảm tính trung thực học thuật, Bảng~\ref{tab:outline_vs_impl} tổng hợp rõ những điểm hệ thống đã điều chỉnh so với dự kiến ban đầu trong bản đề cương nhằm tối ưu độ chính xác và khả năng vận hành thực tế.
 
 \begin{table}[H]
 \centering
 \caption{Đối chiếu giữa bản Đề cương ban đầu và Hệ thống SmartFin thực tế}
 \label{tab:outline_vs_impl}
-\begin{tabular}{L{3.4cm}L{5.0cm}L{5.8cm}}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{L{3.2cm}L{4.8cm}L{5.6cm}}
 \toprule
 \textbf{Hạng mục} & \textbf{Dự kiến trong Đề cương} & \textbf{Hiện thực trong mã nguồn} \\
 \midrule
 Phân loại danh mục NLP & Bi-Encoder gốc không huấn luyện + BGE-M3 / E5 / mDeBERTa zero-shot & Fine-tune bản sao \texttt{vietnamese-bi-encoder} (\texttt{biencoder\_run1\_e3\_b16}) + $k$-NN + baseline TF-IDF+SVC nâng Test Acc lên $94{,}7\%$. \\
 Tách vế đa giao dịch & Luật dấu câu đơn giản & Tích hợp PhoBERT token classifier (\texttt{train\_clause\_splitter.py}) kèm fallback luật \texttt{\_split\_with\_rules()}. \\
-Trợ lý ảo Chatbot & Triển khai Qwen2.5 trên server riêng + semantic router & Google Gemini REST (\texttt{flash} / \texttt{flash-lite}) + truy vấn SQL đa kỳ cô lập \texttt{user\_id} + \texttt{\_fallback\_answer()}. \\
-Dự báo \& Bất thường & Prophet, Chronos, Isolation Forest & \texttt{AnalyticsService} với trung bình trọng số ($0.6\overline{H}+0.4P_{\mathrm{cur}}$), ngưỡng $2\mu / \mu+1.5\sigma$ và gợi ý 50/30/20. \\
-Frontend \& Bộ nhớ đệm & React + TypeScript; PostgreSQL + Redis & React 19 JS + Vite 8 + Tailwind; PostgreSQL + \texttt{pgvector} và cache vector nhị phân \texttt{.npz}. \\
+Trợ lý ảo Chatbot & Triển khai Qwen2.5 trên server riêng + semantic router & Kiến trúc 3 tầng + Gemini REST (\texttt{3.5} $\rightarrow$ \texttt{3.1} $\rightarrow$ \texttt{flash-lite}) Function Calling (11 BE tools cô lập JWT) + deep-links + \texttt{\_fallback\_answer()}. \\
+Dự báo \& Bất thường & Prophet, Chronos, Isolation Forest & \texttt{AnalyticsService} 3 mô-đun (5 API) với trung bình trọng số ($0{,}6\overline{H}+0{,}4P_{\mathrm{cur}}$), ngưỡng $2\mu / \mu+1{,}5\sigma$ và gợi ý 50/30/20. \\
+Frontend \& Bộ nhớ đệm & React + TypeScript; PostgreSQL + Redis & React 19 JS + Vite 8 + Tailwind (gồm \texttt{TransactionSearchBar} realtime \& Chatbot UI đồng bộ tối); PostgreSQL + \texttt{pgvector} và cache \texttt{.npz}. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1328,46 +1460,80 @@ Frontend \& Bộ nhớ đệm & React + TypeScript; PostgreSQL + Redis & React 1
 \section{Kiểm thử hệ thống}
 
 \subsection{Kết quả rà soát mã nguồn và kiểm thử đơn vị}
-Trong quá trình hợp nhất nhánh \texttt{hoang2} (commit \texttt{fae1e5c}) cùng PR~\#8 từ nhánh \texttt{Thao} vào nhánh \texttt{main} (commit \texttt{dfd914f}), nhóm đã thực hiện hai đợt rà soát kỹ thuật chuyên sâu và khắc phục triệt để các lỗi tích hợp phát sinh:
+Trong quá trình phát triển và rà soát hoàn thiện mã nguồn, nhóm đã xử lý triệt để các vấn đề kỹ thuật sau hợp nhất và chuẩn hóa kiến trúc:
 \begin{itemize}[itemsep=2pt]
-  \item \textbf{Xử lý lỗi do xung đột hợp nhất mã nguồn (\texttt{dfd914f}):} Sửa lỗi cú pháp \texttt{IndentationError} tại \texttt{transaction\_service.py}, khôi phục tham số \texttt{ref\_dt} bị thiếu trong \texttt{BudgetService.sync\_budget\_spent()} (tránh lỗi \texttt{NameError} khi ghi giao dịch chi), khôi phục import \texttt{func} trong \texttt{transaction\_repo.py} (tránh lỗi \texttt{NameError} khi xóa mềm giao dịch), thống nhất một luồng thông báo ngưỡng ngân sách \texttt{80\%/100\%} ở lúc ghi giao dịch và dự báo sớm ở \texttt{AnalyticsService}, đồng bộ sự kiện cập nhật chuông thông báo (\texttt{notifications-changed} và \texttt{smartfin:notifications:refresh}) trên frontend.
-  \item \textbf{Hoàn thiện pipeline AI và lược đồ CSDL:} Bổ sung bộ tách luật dự phòng \texttt{\_split\_with\_rules()} khi chưa có trọng số \texttt{clause\_splitter}, khôi phục phân loại 4 danh mục Thu nhập trong \texttt{CategoryClassifier}, gỡ viết tắt \texttt{``m'': ``phút''} xung đột với \textit{``5 m''}, đồng bộ \texttt{categories.type} và \texttt{goal\_contributions.transactions\_id} giữa \texttt{0001\_init\_schema.py} với \texttt{domain.py}/\texttt{smartfin\_test\_seed.sql}, thêm \texttt{type} vào \texttt{CategoryOut}, và bổ sung import \texttt{Trash2} bị thiếu ở \texttt{Transactions.jsx}.
+  \item \textbf{Khắc phục lỗi tích hợp và chuẩn hóa nghiệp vụ:} Vá lỗi cú pháp ở \texttt{transaction\_service.py}, khôi phục tham số \texttt{ref\_dt} tại \texttt{BudgetService.sync\_budget\_spent()}, bổ sung import \texttt{func} trong \texttt{transaction\_repo.py}, thống nhất luồng cảnh báo ngân sách \texttt{80\%/100\%}, tách chuẩn 3 tầng phân hệ chat (\texttt{chat\_api} $\rightarrow$ \texttt{ChatService} $\rightarrow$ \texttt{chat\_repo}), tách nhỏ \texttt{ChatbotPanel.jsx} thành bốn component kèm trình render Markdown (\texttt{ChatMarkdown.jsx}) và ngăn kéo phiên chat (\texttt{ChatFolderDrawer.jsx}), đồng thời bổ sung tìm kiếm giao dịch thời gian thực \texttt{TransactionSearchBar.jsx} và liên kết sâu \texttt{/transactions?txn\_id=}.
+  \item \textbf{Hoàn thiện pipeline AI và an toàn Chatbot:} Duy trì bộ tách luật dự phòng \texttt{\_split\_with\_rules()}, khôi phục 4 danh mục Thu nhập trong \texttt{CategoryClassifier}, gỡ viết tắt xung đột \texttt{``m'': ``phút''}, giữ nguyên \texttt{thoughtSignature} trong vòng lặp Function Calling đa lượt của Gemini 3.x và siết chặt bộ lọc ngoài phạm vi \texttt{\_is\_out\_of\_scope()}.
 \end{itemize}
 
-Sau bản sửa cuối cùng, kết quả kiểm thử thu được trực tiếp trên môi trường kiểm thử của dự án như sau (Bảng~\ref{tab:tests}):
+Sau lần chỉnh sửa mã nguồn cuối cùng, kết quả kiểm thử tự động thu được trực tiếp trên môi trường cục bộ và container Docker của dự án được tổng hợp tại Bảng~\ref{tab:tests}, cùng ảnh chụp kết quả kiểm thử Backend tại Hình~\ref{fig:log_backend_pytest} và Frontend tại Hình~\ref{fig:log_frontend_lint_build}. Bên cạnh các ảnh chụp log và biểu đồ thực nghiệm đã sinh sẵn, Bảng~\ref{tab:ui_screenshots_guide} liệt kê quy ước đặt tên năm tệp ảnh chụp giao diện web trực quan trong thư mục \texttt{docs/images/} để đồng bộ trọn bộ tư liệu khi đóng gói báo cáo.
 
 \begin{table}[H]
 \centering
-\caption{Tổng hợp kết quả kiểm thử phần mềm sau các bản sửa lỗi}
+\caption{Tổng hợp kết quả kiểm thử phần mềm sau các bản cập nhật hoàn thiện}
 \label{tab:tests}
-\begin{tabular}{L{4.8cm}L{3.4cm}L{6.0cm}}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{L{4.5cm}L{3.3cm}L{5.8cm}}
 \toprule
 \textbf{Hạng mục kiểm thử} & \textbf{Kết quả đo được} & \textbf{Phạm vi \& Ghi chú minh bạch} \\
 \midrule
-Biên dịch tĩnh, kiểm tra phạm vi biến AST \& Alembic & \textbf{Không lỗi cú pháp, \texttt{0001 (head)}} & Toàn bộ thư mục \texttt{backend/app/}, khớp 12 bảng ORM với migration. \\
-Unit tests NLP \& Chatbot (\texttt{test\_nlp\_rules}, \texttt{test\_nlp\_classifier}, \texttt{test\_training\_data}, \texttt{test\_chat\_service}) & \textbf{41 / 41 PASSED} & Bao phủ chuẩn hóa, tách vế, số tiền Decimal, thời gian, ví, $k$-NN 4 lớp thu/chi, không rò rỉ dữ liệu train/val/test, chatbot rollover kỳ \& fallback. \\
-Kiểm thử E2E nghiệp vụ trên SQLite \texttt{:memory:} & \textbf{Đạt toàn bộ ca kiểm thử} & Bao phủ thông báo ngân sách \texttt{budget\_80}/\texttt{100}, xóa mềm/hoàn tác/cập nhật, thông báo tiết kiệm (\texttt{created}/\texttt{contributed}/\texttt{completed}/\texttt{expired}/\texttt{extended}/\texttt{cancelled}), \texttt{AnalyticsService} \& \texttt{financial\_context}. \\
-Kiểm thử tích hợp NLP Router với Bi-Encoder thực tế (\texttt{biencoder\_run1\_e3\_b16}) & \textbf{Đạt thông suốt} & Kiểm chứng \texttt{parse\_text} nhận diện đa giao dịch (\textit{Thưởng} $0{,}751$, \textit{Tiết kiệm} $1{,}0$), trích xuất \texttt{5 m} $\rightarrow 5.000.000$ và \texttt{test\_parse\_calls\_classifier}. \\
-Frontend Linter (\texttt{oxlint}) \& Build (\texttt{vite build}) & \textbf{0 errors lint; build thành công} & \texttt{oxlint} báo 0 lỗi (42 cảnh báo không chặn) trên 53 tệp; \texttt{vite build} đóng gói xong \texttt{dist/} (2.006 modules). \\
+Biên dịch tĩnh Python (\texttt{compileall}) \& Alembic & \textbf{Thoát mã 0; \texttt{0001 (head)}} & Kiểm tra toàn bộ \texttt{backend/app/} và \texttt{backend/tests/}; khớp 12 bảng ORM với migration. \\
+Unit tests AI Chatbot, Tools, NLP, Balance \& Saving (8 tệp test) & \textbf{89 / 89 PASSED} (7,49s, Windows Python 3.13.2) & Bao phủ 11 tool chỉ đọc, 5 API phân tích, vòng lặp \texttt{thoughtSignature}, chuỗi fallback Gemini, NLP rules/API, $k$-NN, quy tắc \texttt{balance\_delta} và thông báo tiết kiệm. \\
+Kiểm thử Auth trên container Linux (\texttt{test\_auth.py}) & \textbf{57 / 58 PASSED} (42,43s, SQLite độc lập) & 1 ca cũ (\texttt{test\_1\_register\_user}) còn kiểm tra số dư khởi tạo \texttt{15.000.000}, trong khi quy tắc FR01 hiện tại khởi tạo ví \texttt{0đ}. \\
+Frontend Linter (\texttt{oxlint}) & \textbf{0 errors} (40 cảnh báo, 207 ms) & Kiểm tra 57 tệp nguồn JavaScript/JSX với 104 luật phân tích tĩnh. \\
+Frontend Production Build (\texttt{vite build}) & \textbf{Build thành công} (3,91s) & Vite v8.3.4 đóng gói hoàn chỉnh 2.010 modules tạo thư mục \texttt{dist/}. \\
+Kiểm thử E2E DB thực (\texttt{smoke\_chat\_e2e --live}, live Chatbot/NLP) & \textbf{Đạt luồng E2E} & Xác minh \texttt{POST /nlp/parse}, \texttt{GET /chat/suggestions}, guardrail ngoài lề, Gemini Function Calling + deep-links và rollback sạch trên PostgreSQL cổng \texttt{5434}. \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textit{Ghi chú minh bạch:} Trong môi trường sandbox an toàn bị giới hạn mở socket nội bộ và không kết nối trực tiếp PostgreSQL cục bộ ở cổng \texttt{5434}, các bộ kiểm thử dùng \texttt{FastAPI TestClient} (\texttt{test\_auth}, \texttt{test\_transaction}, \texttt{test\_user}, \texttt{test\_balance\_rules}, \texttt{test\_main}) và kiểm thử CSDL thật (\texttt{test\_categories.py}, \texttt{alembic upgrade head}, \texttt{smoke\_nlp\_e2e.py}) được tách riêng để thực thi trên máy cục bộ có PostgreSQL/Docker hoặc qua quy trình GitHub Actions CI.
+\begin{figure}[H]
+\centering
+\smartfinscreenshot[0.95\linewidth]{log_backend_pytest.png}{Log chạy thực tế 8 bộ kiểm thử backend (89/89 PASSED trong 7,49 giây).}
+\caption{Minh chứng kết quả kiểm thử tự động Backend Pytest (89/89 PASSED)}
+\label{fig:log_backend_pytest}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\smartfinscreenshot[0.92\linewidth]{log_frontend_lint_build.png}{Log chạy thực tế \texttt{oxlint} (0 errors trên 57 tệp) và \texttt{vite build} (2.010 modules).}
+\caption{Minh chứng kết quả kiểm tra tĩnh Frontend (\texttt{oxlint}) và đóng gói \texttt{Vite}}
+\label{fig:log_frontend_lint_build}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Quy ước tên tệp ảnh chụp giao diện người dùng trong thư mục \texttt{docs/images/}}
+\label{tab:ui_screenshots_guide}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{L{4.8cm}L{3.2cm}L{5.6cm}}
+\toprule
+\textbf{Tên tệp ảnh (\texttt{images/...})} & \textbf{Vị trí minh họa} & \textbf{Nội dung màn hình cần chụp} \\
+\midrule
+\texttt{ui\_dashboard\_nlp\_preview.png} & Hình~\ref{fig:ui_dashboard_nlp} & Trang chủ + ô Nhập thông minh mở khung nháp \texttt{NlpPreview} \\
+\texttt{ui\_header\_realtime\_search.png} & Hình~\ref{fig:ui_header_search} & Thanh tìm kiếm Header đang thả danh sách kết quả thời gian thực \\
+\texttt{ui\_transactions\_detail.png} & Hình~\ref{fig:ui_transactions_detail} & Trang Giao dịch mở hộp thoại chi tiết từ tham số \texttt{?txn\_id=} \\
+\texttt{ui\_chatbot\_function\_calling.png} & Hình~\ref{fig:ui_chatbot_ui} & Widget Chatbot nền tối kèm Markdown, deep-link và ngăn kéo lịch sử \\
+\texttt{ui\_analytics\_overview.png} & Hình~\ref{fig:ui_analytics} & Trang Phân tích thông minh hiển thị năm nhóm FR44--FR48 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Đánh giá hiệu năng và bảo mật}
 \begin{itemize}[itemsep=2pt]
-  \item \textbf{Hiệu năng suy luận CPU:} Qua thực nghiệm đo lường trên \texttt{ml/evaluate\_nlp.py}, quy trình \texttt{VnCoreNLP} + \texttt{biencoder\_run1\_e3\_b16} đạt thời gian xử lý trung bình \textbf{$117{,}7$ ms/câu} trên CPU. Nhờ cơ chế lưu trữ cache nhị phân \texttt{.npz}, thời gian nạp 2.122 vector nền khi khởi động lại backend giảm xuống dưới 1 giây.
-  \item \textbf{An toàn và bảo mật:} Mật khẩu băm \texttt{bcrypt}; \texttt{OTP\_DEMO\_MODE} bị chặn ở môi trường \texttt{production} thông qua validator trong \texttt{config.py}; mọi truy vấn giao dịch, ví, phản hồi NLP và chat đều ràng buộc chặt chẽ \texttt{user.id} từ JWT; giao dịch Chatbot chỉ có quyền đọc và tách biệt chỉ dẫn hệ thống khỏi nội dung giao dịch người dùng.
+  \item \textbf{Hiệu năng suy luận CPU và tìm kiếm UI:} Qua thực nghiệm đo trực tiếp trên \texttt{ml/evaluate\_nlp.py} (Hình~\ref{fig:log_nlp_eval_biencoder}), quy trình \texttt{VnCoreNLP} + \texttt{biencoder\_run1\_e3\_b16} đạt tốc độ trung bình \textbf{$93{,}0$ ms/câu} trên CPU khi đánh giá gộp toàn bộ 908 câu Validation + Test và nạp lại 2.122 vector nền từ file \texttt{.npz} dưới 1 giây khi khởi động server. Trên frontend, thanh \texttt{TransactionSearchBar} sử dụng cơ chế trì hoãn $200$ ms giúp giảm tải truy vấn trùng lặp trong khi vẫn phản hồi danh sách thả xuống gần như tức thời.
+  \item \textbf{An toàn và bảo mật:} Mật khẩu băm \texttt{bcrypt}; \texttt{OTP\_DEMO\_MODE} bị chặn ở môi trường \texttt{production} thông qua validator trong \texttt{config.py}; mọi truy vấn giao dịch, ví, phản hồi NLP, chat và cả 11 công cụ trong \texttt{execute\_tool()} đều ràng buộc cứng \texttt{user\_id} từ JWT (không nhận \texttt{user\_id} từ đầu vào LLM); dữ liệu giao dịch thô được cô lập khỏi phần chỉ dẫn hệ thống để hạn chế tấn công \textit{prompt injection}.
 \end{itemize}
 
-\section{Đánh giá tổng quan và hạn chế hiện tại}
-Hệ thống SmartFin đã giải quyết trọn vẹn bài toán tự động hóa ghi chép thu chi tiếng Việt tự nhiên, tích hợp trợ lý ảo tra cứu cá nhân và phân tích dự báo/cảnh báo sớm trên một kiến trúc rõ ràng, dễ bảo trì. Tuy nhiên, quá trình rà soát cũng ghi nhận bốn giới hạn thực tế làm cơ sở nâng cấp:
+\section{Đánh giá tổng quan, thử nghiệm người dùng và hạn chế hiện tại}
+Hệ thống SmartFin đã giải quyết trọn vẹn bài toán tự động hóa ghi chép thu chi tiếng Việt tự nhiên, tích hợp trợ lý ảo tra cứu cá nhân theo chuẩn Function Calling an toàn và phân tích dự báo/cảnh báo sớm trên kiến trúc phân tầng rõ ràng, dễ bảo trì. Quá trình kiểm thử tương tác của nhóm thực hiện và rà soát mã nguồn xác nhận các luồng chính hoạt động ổn định, giao diện đồng bộ và liên kết trực tiếp chính xác tới từng giao dịch/mục tiêu; tuy nhiên hệ thống chưa tiến hành khảo sát định lượng trên tập người dùng thực tế bên ngoài dài ngày (vấn đề cần triển khai ở giai đoạn tiếp theo). Bên cạnh đó, nhóm ghi nhận bốn giới hạn kỹ thuật cụ thể làm cơ sở nâng cấp:
 \begin{enumerate}[itemsep=2pt]
   \item \textbf{Tập dữ liệu tách câu PhoBERT còn nhỏ:} \texttt{clause\_split\_train.jsonl} mới có $58$ mẫu và trọng số \texttt{models/clause\_splitter} chưa được sinh sẵn trong kho mã nguồn nên hệ thống đang sử dụng bộ tách luật dự phòng \texttt{\_split\_with\_rules()} làm phương án mặc định.
-  \item \textbf{Từ vựng thời gian còn mở rộng tiếp:} \texttt{time\_parser.py} hiện xử lý tốt ngày \texttt{dd/mm(/yyyy)} và \textit{hôm nay/hôm qua/hôm kia}, chưa bắt các cụm buổi trong ngày như \textit{``tối qua''}, \textit{``tuần trước''}.
+  \item \textbf{Từ vựng thời gian còn mở rộng tiếp:} \texttt{time\_parser.py} hiện xử lý tốt ngày \texttt{dd/mm(/yyyy)} và \textit{hôm nay/hôm qua/hôm kia}, chưa bắt các cụm buổi trong ngày như \textit{``tối qua''}, \textit{``tuần trước''} trong bộ phân tích câu nhập giao dịch (trong khi Chatbot xử lý linh hoạt hơn qua tham số ngày từ LLM).
   \item \textbf{Giới hạn 1 ví/tài khoản:} Ràng buộc \texttt{UNIQUE(user\_id)} trên bảng \texttt{wallets} phù hợp cho mô hình đơn giản ban đầu nhưng hạn chế người dùng quản lý nhiều nguồn tiền tách biệt (tiền mặt, Momo, ngân hàng).
-  \item \textbf{Cần đánh giá người dùng thực tế rộng hơn:} Các kịch bản thử nghiệm mới dừng ở mức kiểm thử tự động và dữ liệu giả lập \texttt{smartfin\_test\_seed.sql}; việc khảo sát người dùng thử nghiệm thực tế dài ngày sẽ giúp thu thập thêm dữ liệu phản hồi \texttt{nlp\_feedback} đa dạng hơn.
+  \item \textbf{Khảo sát người dùng thực tế dài ngày:} Cần tổ chức thử nghiệm thực tế trên nhóm người dùng mục tiêu (sinh viên, người mới đi làm) trong $2$--$4$ tuần để thu thập phản hồi \texttt{nlp\_feedback} đa dạng và đo lường mức độ hài lòng UX định lượng.
 \end{enumerate}
 
 % ==============================================================================
@@ -1377,9 +1543,9 @@ Hệ thống SmartFin đã giải quyết trọn vẹn bài toán tự động h
 \addcontentsline{toc}{chapter}{Kết luận và hướng phát triển}
 
 \section*{Kết luận}
-Đồ án \textbf{``Xây dựng hệ thống quản lý tài chính cá nhân tích hợp trí tuệ nhân tạo và xử lý ngôn ngữ tự nhiên (SmartFin)''} đã hoàn thành đầy đủ mục tiêu đề ra: xây dựng thành công một ứng dụng web hoàn chỉnh (FastAPI + PostgreSQL/pgvector + React 19) cùng ba phân hệ AI thiết thực phục vụ người dùng Việt Nam.
+Đồ án \textbf{``Xây dựng hệ thống quản lý tài chính cá nhân tích hợp trí tuệ nhân tạo và xử lý ngôn ngữ tự nhiên (SmartFin)''} đã hoàn thành đầy đủ mục tiêu đề ra: xây dựng thành công một ứng dụng web hoàn chỉnh (FastAPI + PostgreSQL/pgvector + React 19 với 51 endpoints, 12 bảng CSDL và giao diện đồng bộ) cùng ba phân hệ AI thiết thực phục vụ người dùng Việt Nam.
 
-Điểm nhấn nổi bật về mặt khoa học và kỹ nghệ là pipeline NLP tiếng Việt kết hợp hài hòa giữa độ chính xác tất định của bộ luật (tách vế, chuẩn hóa, trích xuất số tiền \texttt{Decimal}, thời gian, ví, từ khóa thu/chi/tiết kiệm) với năng lực hiểu ngữ nghĩa của mô hình \texttt{vietnamese-bi-encoder} đã được tinh chỉnh (\texttt{BatchHardTripletLoss}, nâng Accuracy từ $72{,}9\%$ lên $96{,}7\%$ trên tập Validation và đạt $94{,}7\%$ / Macro-F1 $93{,}2\%$ trên tập Test độc lập với tốc độ $117{,}7$ ms/câu CPU), cùng cơ chế học thích nghi tức thì theo từng tài khoản thông qua \texttt{nlp\_feedback}. Song song đó, Trợ lý ảo Chatbot Gemini và mô-đun Phân tích thông minh (FR44--FR48) bảo đảm an toàn cô lập dữ liệu người dùng và cung cấp góc nhìn tài chính chủ động.
+Điểm nhấn nổi bật về mặt khoa học và kỹ nghệ là pipeline NLP tiếng Việt kết hợp hài hòa giữa độ chính xác tất định của bộ luật (tách vế, chuẩn hóa, trích xuất số tiền \texttt{Decimal}, thời gian, ví, từ khóa thu/chi/tiết kiệm) với năng lực hiểu ngữ nghĩa của mô hình \texttt{vietnamese-bi-encoder} đã được tinh chỉnh (\texttt{BatchHardTripletLoss}, nâng Accuracy từ $72{,}7\%$ lên $96{,}7\%$ trên tập Validation và đạt $94{,}7\%$ / Macro-F1 $93{,}2\%$ trên tập Test độc lập với tốc độ trung bình $93{,}0$ ms/câu CPU), cùng cơ chế học thích nghi tức thì theo từng tài khoản thông qua \texttt{nlp\_feedback}. Song song đó, Trợ lý ảo Chatbot Gemini áp dụng kiến trúc 3 tầng và cơ chế Function Calling với 11 công cụ Backend chỉ đọc bảo vệ bởi JWT, kết hợp mô-đun Phân tích thông minh (FR44--FR49) và tìm kiếm giao dịch thời gian thực giúp người dùng kiểm soát tài chính chủ động, minh bạch và an toàn.
 
 \section*{Hướng phát triển}
 Trong tương lai, nhóm định hướng mở rộng SmartFin theo bốn hướng chính:
@@ -1428,6 +1594,18 @@ F. T. Liu, K. M. Ting, and Z.-H. Zhou, ``Isolation forest,'' in \textit{Proc. 8t
 
 \bibitem{ref11}
 Bank of America, ``Bank of America's Erica tops 1 billion client interactions, now nearly 1.5 million per day,'' Press release, Oct. 12, 2022. [Online]. Available: \url{https://newsroom.bankofamerica.com}. [Accessed: Oct. 9, 2026].
+
+\bibitem{ref12}
+Google AI for Developers, ``Function calling with the Gemini API,'' Google DeepMind Documentation. [Online]. Available: \url{https://ai.google.dev/gemini-api/docs/function-calling}. [Accessed: Dec. 2, 2026].
+
+\bibitem{ref13}
+S. Ramírez, ``FastAPI framework documentation,'' Tiangolo. [Online]. Available: \url{https://fastapi.tiangolo.com}. [Accessed: Dec. 2, 2026].
+
+\bibitem{ref14}
+PostgreSQL Global Development Group and pgvector Contributors, ``PostgreSQL Documentation and pgvector Open-Source Vector Similarity Search,'' GitHub / PostgreSQL. [Online]. Available: \url{https://github.com/pgvector/pgvector}. [Accessed: Dec. 2, 2026].
+
+\bibitem{ref15}
+Meta Open Source, ``React: The library for web and native user interfaces,'' React Documentation. [Online]. Available: \url{https://react.dev}. [Accessed: Dec. 2, 2026].
 
 \end{thebibliography}
 
