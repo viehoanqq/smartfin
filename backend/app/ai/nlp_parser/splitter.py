@@ -41,6 +41,44 @@ def _has_ambiguous_separator(text: str) -> bool:
     return False
 
 
+def _has_trained_model() -> bool:
+    return (MODEL_DIR / "config.json").exists()
+
+
+def _split_with_rules(text: str) -> list[str]:
+    """Deterministic fallback splitter when clause_splitter model weights are unavailable."""
+    punctuation_chunks = [
+        chunk.strip(" ,;")
+        for chunk in re.split(r"(?:\r?\n|;|(?<!\d),|,(?!\d))+", text)
+        if chunk.strip(" ,;")
+    ]
+    if not punctuation_chunks:
+        return [text]
+
+    delimiters = [
+        re.compile(r"\s+(?:[-+/])\s+"),
+        re.compile(
+            r"\s+(?:sau đó|xong rồi|xong|rồi|tiện thể|ngoài ra|cộng thêm|với lại|nhưng mà|nhưng|kế tiếp|với|và)\s+",
+            re.IGNORECASE,
+        ),
+    ]
+    chunks = punctuation_chunks
+    for pattern in delimiters:
+        next_chunks: list[str] = []
+        for chunk in chunks:
+            if _count_amounts(chunk) <= 1:
+                next_chunks.append(chunk)
+                continue
+            pieces = [p.strip(" ,;") for p in pattern.split(chunk) if p.strip(" ,;")]
+            if len(pieces) > 1 and sum(1 for p in pieces if extract_amount(p).value is not None) >= 2:
+                next_chunks.extend(pieces)
+            else:
+                next_chunks.append(chunk)
+        chunks = next_chunks
+
+    return chunks or [text]
+
+
 @lru_cache(maxsize=1)
 def _load_nlp_splitter():
     if not (MODEL_DIR / "config.json").exists():
@@ -164,5 +202,5 @@ def split_transactions(text: str) -> SplitResult:
         warnings = [WARNING_UNCLEAR] if _has_ambiguous_separator(text) else []
         return SplitResult([text], warnings)
 
-    clauses = _predict_with_model(text)
+    clauses = _predict_with_model(text) if _has_trained_model() else _split_with_rules(text)
     return _postprocess_clauses(clauses)

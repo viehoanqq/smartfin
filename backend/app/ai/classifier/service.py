@@ -28,11 +28,16 @@ THRESHOLD = settings.NLP_CATEGORY_THRESHOLD
 K_NEIGHBORS = max(1, settings.NLP_CATEGORY_K)
 CACHE_DIR = Path(__file__).resolve().parents[3] / "models" / ".cache"
 
+INCOME_CATEGORY_NAMES = frozenset({
+    "Lương", "Thưởng", "Thu nợ", "Thu nhập khác", "Hoàn tiền", "Thu nhập",
+})
+SAVING_CATEGORY_NAMES = frozenset({"Tiết kiệm"})
+
 ALLOWED_TYPES_BY_TXN = {
     "expense": frozenset({"expense"}),
     "income": frozenset({"income"}),
     "saving": frozenset({"saving"}),
-    None: frozenset({"expense", "income", "saving"}),
+    None: frozenset({"expense", "income"}),
 }
 
 DEFAULT_CATEGORY_BY_TXN_TYPE = {
@@ -40,14 +45,22 @@ DEFAULT_CATEGORY_BY_TXN_TYPE = {
     "saving": ("saving", "Tiết kiệm"),
 }
 
+CATEGORY_ALIASES = {
+    "Thu nhập khác": ("Thu nhập khác", "Hoàn tiền", "Thu nhập"),
+    "Hoàn tiền": ("Hoàn tiền", "Thu nhập khác", "Thu nhập"),
+    "Lương": ("Lương", "Thu nhập"),
+    "Thưởng": ("Thưởng", "Thu nhập"),
+    "Thu nợ": ("Thu nợ", "Thu nhập"),
+}
+
 
 def _category_type(category: Category) -> str | None:
     raw_type = getattr(category, "type", None)
     if raw_type in ("income", "expense", "saving"):
         return raw_type
-    if category.name == "Thu nhập":
+    if category.name in INCOME_CATEGORY_NAMES:
         return "income"
-    if category.name == "Tiết kiệm":
+    if category.name in SAVING_CATEGORY_NAMES:
         return "saving"
     return "expense"
 
@@ -57,8 +70,11 @@ def infer_txn_type(category: Category) -> str | None:
 
 
 def _resolve_category_id(category_name: str, categories: dict[str, Category]) -> int | None:
-    cat = categories.get(category_name)
-    return cat.id if cat is not None else None
+    for candidate in CATEGORY_ALIASES.get(category_name, (category_name,)):
+        cat = categories.get(candidate)
+        if cat is not None:
+            return cat.id
+    return None
 
 
 def _cache_file_for_base() -> Path:
@@ -150,10 +166,8 @@ class CategoryClassifier:
             if not allowed_cats:
                 return None
 
-            # Nếu loại đã chốt là "income" hoặc "saving" -> trả thẳng danh mục mặc định tương ứng
-            default_spec = DEFAULT_CATEGORY_BY_TXN_TYPE.get(txn_type)
-            if default_spec is not None:
-                inferred, preferred_name = default_spec
+            def _default_response(spec):
+                inferred, preferred_name = spec
                 default_cat = next(
                     (cat for cat in allowed_cats if cat.name == preferred_name),
                     allowed_cats[0],
@@ -170,6 +184,11 @@ class CategoryClassifier:
                         }
                     ],
                 }
+
+            # Saving hoặc trường hợp DB chỉ bật đúng 1 danh mục hợp lệ (ví dụ chỉ bật "Thu nhập")
+            default_spec = DEFAULT_CATEGORY_BY_TXN_TYPE.get(txn_type)
+            if default_spec is not None and (txn_type == "saving" or len(allowed_cats) == 1):
+                return _default_response(default_spec)
 
             categories_by_name = {cat.name: cat for cat in allowed_cats}
             by_id = {cat.id: cat for cat in allowed_cats}
@@ -211,6 +230,8 @@ class CategoryClassifier:
                 labels.extend(examples[i][1] for i in feedback_indices)
             elif base_indices:
                 vectors = base_vectors[base_indices]
+            elif default_spec is not None:
+                return _default_response(default_spec)
             else:
                 return None
 

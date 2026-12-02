@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from main import app
 from app.core.deps import get_current_user
 from app.db.session import get_db
-from app.models.domain import Wallet, Category, Transaction
+from app.models.domain import Wallet, Category, SavingGoal, Transaction
 
 
 class FakeQuery:
@@ -29,6 +29,7 @@ class FakeDb:
     def __init__(self):
         self.wallets = [SimpleNamespace(id=11, user_id=1, name="Ví chính", is_archived=False, balance=500000)]
         self.categories = [SimpleNamespace(id=3, name="Ăn uống", is_hidden=False)]
+        self.saving_goals = []
         self.transactions = []
         self.saved = []
 
@@ -37,6 +38,8 @@ class FakeDb:
             return FakeQuery(self.wallets)
         if model is Category:
             return FakeQuery(self.categories)
+        if model is SavingGoal:
+            return FakeQuery(self.saving_goals)
         if model is Transaction:
             return FakeQuery(self.transactions)
         raise AssertionError(model)

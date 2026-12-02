@@ -63,10 +63,20 @@ def test_create_income_transaction_adds_to_wallet(monkeypatch):
     assert wallet.balance == 1500000
 
 
-def test_create_saving_transaction_via_generic_api_is_rejected():
-    """Giao dịch tiết kiệm chỉ sinh ra từ mục Mục tiêu tiết kiệm, không tạo qua API giao dịch thường"""
+def test_create_saving_transaction_via_generic_api_is_rejected(monkeypatch):
+    """Giao dịch tiết kiệm thiếu goal_id phải bị từ chối"""
+    wallet = Wallet(id=1, user_id=1, name="Techcombank", balance=1000000)
+    monkeypatch.setattr(transaction_repo, "get_wallet_by_id", lambda db, wallet_id, user_id: wallet)
+    monkeypatch.setattr(
+        transaction_repo,
+        "create_transaction_atomic",
+        lambda db, user_id, wallet, txn_in, amount_delta: Transaction(
+            id=2, user_id=user_id, wallet_id=txn_in.wallet_id, category_id=txn_in.category_id,
+            type=txn_in.type, amount=txn_in.amount, txn_date=datetime.now(), source="manual",
+        ),
+    )
     res = client.post("/api/v1/transactions", json={"wallet_id": 1, "category_id": 17, "type": "saving", "amount": 100000})
-    assert res.status_code == 422
+    assert res.status_code == 400
 
 
 def test_update_saving_transaction_is_blocked(monkeypatch):
