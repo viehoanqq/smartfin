@@ -1,6 +1,6 @@
 import { 
   Home, BarChart2, Activity, PiggyBank, Receipt, 
-  Users, ArrowLeftRight, PieChart, MessageSquareText, Sparkles,
+  Users, ArrowLeftRight, PieChart,
   Zap, ShoppingCart, Briefcase, Film 
 } from 'lucide-react';
 
@@ -16,8 +16,6 @@ export const ADMIN_NAV_ITEMS = [
   { id: 'customers', label: 'Khách hàng', icon: Users, active: true },
   { id: 'transactions', label: 'Giao dịch', icon: ArrowLeftRight, active: false },
   { id: 'categories', label: 'Danh mục', icon: PieChart, active: false },
-  { id: 'nlp', label: 'NLP', icon: MessageSquareText, active: false },
-  { id: 'ai', label: 'Trợ lý AI', icon: Sparkles, active: false },
 ];
 
 export const TRANSACTIONS = [
