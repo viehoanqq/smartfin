@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Save, Loader2, DollarSign, Tag, Calendar, FileText, ArrowDownRight, PiggyBank } from 'lucide-react';
+import { X, Save, Loader2, DollarSign, Tag, Calendar, FileText, ArrowDownRight, ArrowUpRight, PiggyBank } from 'lucide-react';
 import { transactionAPI } from '../../../services/transactionAPI';
 import { walletAPI } from '../../../services/walletAPI';
 import axios from 'axios';
@@ -69,10 +69,20 @@ const TransactionModal = ({ isOpen, onClose, onSuccess, editData = null }) => {
         const activeCats = catRes.data.filter((cat) => !cat.is_hidden);
         setCategories(activeCats);
         if (activeCats.length > 0) {
-          setFormData((prev) => ({
-            ...prev,
-            category_id: prev.category_id || String(activeCats[0].id)
-          }));
+          setFormData((prev) => {
+            const selectedCategory = activeCats.find(
+              (category) => String(category.id) === String(prev.category_id)
+            );
+            const matchingCategory = activeCats.find(
+              (category) => category.type === prev.type
+            );
+            return {
+              ...prev,
+              category_id: selectedCategory
+                ? String(selectedCategory.id)
+                : String((matchingCategory || activeCats[0]).id)
+            };
+          });
         }
       }
 
@@ -117,7 +127,9 @@ const TransactionModal = ({ isOpen, onClose, onSuccess, editData = null }) => {
 
   useEffect(() => {
     if (editData) {
-      const txnType = editData.type === 'saving' ? 'saving' : 'expense';
+      const txnType = ['income', 'expense', 'saving'].includes(editData.type)
+        ? editData.type
+        : 'expense';
       setFormData({
         wallet_id: String(editData.wallet_id || ''),
         category_id: String(editData.category_id || (categories[0]?.id ?? '')),
@@ -145,6 +157,12 @@ const TransactionModal = ({ isOpen, onClose, onSuccess, editData = null }) => {
   if (!isOpen) return null;
 
   const isSaving = formData.type === 'saving';
+  const isIncome = formData.type === 'income';
+  const filteredCategories = categories.filter((category) =>
+    isSaving
+      ? category.type === 'saving'
+      : category.type === formData.type
+  );
 
   const availableBalance = editData
     ? walletBalance + Number(editData.amount || 0)
@@ -188,7 +206,7 @@ const TransactionModal = ({ isOpen, onClose, onSuccess, editData = null }) => {
       return;
     }
 
-    if (parsedAmount > availableBalance) {
+    if (formData.type !== 'income' && parsedAmount > availableBalance) {
       setErrorMessage(
         `Số tiền vượt quá số dư ví hiện tại (${availableBalance.toLocaleString('vi-VN')} VND)!`
       );
@@ -283,8 +301,8 @@ const TransactionModal = ({ isOpen, onClose, onSuccess, editData = null }) => {
 
         <h3 className="text-xl font-bold text-white mb-1">
           {editData
-            ? (isSaving ? 'Chỉnh sửa khoản tiết kiệm' : 'Chỉnh sửa khoản chi tiêu')
-            : (isSaving ? 'Thêm khoản tiết kiệm' : 'Thêm khoản chi tiêu')}
+            ? (isSaving ? 'Chỉnh sửa khoản tiết kiệm' : isIncome ? 'Chỉnh sửa khoản thu nhập' : 'Chỉnh sửa khoản chi tiêu')
+            : (isSaving ? 'Thêm khoản tiết kiệm' : isIncome ? 'Thêm khoản thu nhập' : 'Thêm khoản chi tiêu')}
         </h3>
         <p className="text-gray-300 text-xs mb-5">
           {editData ? `Đang sửa giao dịch #${editData.id}` : 'Chọn loại giao dịch và nhập thông tin chi tiết.'}
@@ -299,15 +317,44 @@ const TransactionModal = ({ isOpen, onClose, onSuccess, editData = null }) => {
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div>
             <label className="text-xs font-semibold text-gray-200 mb-1.5 block">Loại giao dịch *</label>
-            <div className="grid grid-cols-2 gap-2.5 bg-[#0F111A] p-1.5 rounded-xl border border-[#2E3448]">
+            <div className="grid grid-cols-3 gap-2.5 bg-[#0F111A] p-1.5 rounded-xl border border-[#2E3448]">
               <button
                 type="button"
                 onClick={() => {
                   setErrorMessage('');
-                  setFormData((prev) => ({ ...prev, type: 'expense' }));
+                  const incomeCategory = categories.find((category) => category.type === 'income');
+                  setFormData((prev) => ({
+                    ...prev,
+                    type: 'income',
+                    category_id: incomeCategory
+                      ? String(incomeCategory.id)
+                      : prev.category_id
+                  }));
                 }}
                 className={`flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
-                  !isSaving
+                  isIncome
+                    ? 'bg-[#059669] text-white shadow-md'
+                    : 'text-gray-400 hover:text-white hover:bg-[#181B26]'
+                }`}
+              >
+                <ArrowUpRight size={17} />
+                <span>Thu nhập</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setErrorMessage('');
+                  const expenseCategory = categories.find((category) => category.type === 'expense');
+                  setFormData((prev) => ({
+                    ...prev,
+                    type: 'expense',
+                    category_id: expenseCategory
+                      ? String(expenseCategory.id)
+                      : prev.category_id
+                  }));
+                }}
+                className={`flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
+                  formData.type === 'expense'
                     ? 'bg-[#DC2626] text-white shadow-md'
                     : 'text-gray-400 hover:text-white hover:bg-[#181B26]'
                 }`}
@@ -376,7 +423,12 @@ const TransactionModal = ({ isOpen, onClose, onSuccess, editData = null }) => {
                   onChange={handleChange}
                   className="w-full bg-[#0F111A] border border-[#2E3448] focus:border-blue-500 rounded-xl pl-10 pr-4 py-3 text-sm text-white outline-none cursor-pointer"
                 >
-                  {categories.map((c) => (
+                  {filteredCategories.length === 0 && (
+                    <option value="" className="bg-[#181B26] text-gray-400">
+                      Không có danh mục phù hợp
+                    </option>
+                  )}
+                  {filteredCategories.map((c) => (
                     <option key={c.id} value={c.id} className="bg-[#181B26] text-white">
                       {c.name}
                     </option>
@@ -436,7 +488,13 @@ const TransactionModal = ({ isOpen, onClose, onSuccess, editData = null }) => {
                 rows="2"
                 value={formData.note}
                 onChange={handleChange}
-                placeholder={isSaving ? 'VD: Bỏ heo mua laptop, quỹ dự phòng...' : 'VD: Ăn phở bò, đổ xăng...'}
+                placeholder={
+                  isSaving
+                    ? 'VD: Bỏ heo mua laptop, quỹ dự phòng...'
+                    : isIncome
+                      ? 'VD: Lương tháng 12, thưởng dự án...'
+                      : 'VD: Ăn phở bò, đổ xăng...'
+                }
                 className="w-full bg-[#0F111A] border border-[#2E3448] focus:border-blue-500 rounded-xl pl-10 pr-4 py-3 text-sm text-white outline-none resize-none placeholder-gray-500"
               ></textarea>
             </div>

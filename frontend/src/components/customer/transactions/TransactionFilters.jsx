@@ -38,13 +38,15 @@ const TransactionFilters = ({ filters, activeRange, onFilterChange, onQuickDateR
 
   const selectedType = filters.type || '';
   const isExpenseFilterEnabled = selectedType === 'expense';
+  const isIncomeFilterEnabled = selectedType === 'income';
   const isSavingFilterEnabled = selectedType === 'saving';
+  const isCategoryFilterEnabled = isExpenseFilterEnabled || isIncomeFilterEnabled;
 
   const handleTypeSelect = (e) => {
     const nextType = e.target.value;
     onFilterChange(e);
 
-    if (nextType !== 'expense' && filters.category_id) {
+    if (!['expense', 'income'].includes(nextType) && filters.category_id) {
       onFilterChange({ target: { name: 'category_id', value: '' } });
     }
     if (nextType !== 'saving' && filters.goal_id) {
@@ -77,7 +79,7 @@ const TransactionFilters = ({ filters, activeRange, onFilterChange, onQuickDateR
           />
         </div>
 
-        {/* Loại giao dịch: chỉ có Chi tiêu và Tiết kiệm */}
+        {/* Loại giao dịch */}
         <div>
           <label className="text-xs font-semibold text-gray-200 mb-1.5 block">Loại giao dịch</label>
           <div className="relative flex items-center">
@@ -89,36 +91,39 @@ const TransactionFilters = ({ filters, activeRange, onFilterChange, onQuickDateR
               className="w-full bg-[#0F111A] border border-[#2E3448] focus:border-blue-500 rounded-xl pl-9 pr-4 py-2.5 text-sm text-white outline-none cursor-pointer"
             >
               <option value="" className="bg-[#181B26]">Tất cả loại</option>
+              <option value="income" className="bg-[#181B26]">Thu nhập</option>
               <option value="expense" className="bg-[#181B26]">Chi tiêu</option>
               <option value="saving" className="bg-[#181B26]">Tiết kiệm</option>
             </select>
           </div>
         </div>
 
-        {/* Danh mục: chỉ mở khi chọn Chi tiêu */}
+        {/* Danh mục: mở khi chọn Thu nhập hoặc Chi tiêu */}
         <div>
           <label className="text-xs font-semibold text-gray-200 mb-1.5 block">Danh mục</label>
           <div className="relative flex items-center">
             <Tag size={16} className="absolute left-3 text-gray-400 pointer-events-none" />
             <select
               name="category_id"
-              value={isExpenseFilterEnabled ? (filters.category_id || '') : ''}
+              value={isCategoryFilterEnabled ? (filters.category_id || '') : ''}
               onChange={onFilterChange}
-              disabled={!isExpenseFilterEnabled}
+              disabled={!isCategoryFilterEnabled}
               className={`w-full bg-[#0F111A] border border-[#2E3448] rounded-xl pl-9 pr-4 py-2.5 text-sm text-white outline-none ${
-                isExpenseFilterEnabled
+                isCategoryFilterEnabled
                   ? 'focus:border-blue-500 cursor-pointer'
                   : 'opacity-45 cursor-not-allowed'
               }`}
             >
               <option value="" className="bg-[#181B26]">
-                {isExpenseFilterEnabled ? 'Tất cả danh mục' : 'Danh mục'}
+                {isCategoryFilterEnabled ? 'Tất cả danh mục' : 'Danh mục'}
               </option>
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id} className="bg-[#181B26] text-white">
-                  {cat.name}
-                </option>
-              ))}
+              {categories
+                .filter((cat) => !selectedType || cat.type === selectedType)
+                .map((cat) => (
+                  <option key={cat.id} value={cat.id} className="bg-[#181B26] text-white">
+                    {cat.name}
+                  </option>
+                ))}
             </select>
           </div>
         </div>
